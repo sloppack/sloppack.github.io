@@ -74,6 +74,3 @@ step2hint: ["Open the reference with your software manager or copy the command."
 update: ["Updates arrive through your software manager or with", "Updates kommen über die Softwareverwaltung oder mit", "Las actualizaciones llegan por tu gestor de software o con", "Les mises à jour arrivent par votre gestionnaire de logiciels ou avec"]
 forAgents: ["For AI agents", "Für KI-Agenten", "Para agentes de IA", "Pour les agents IA"]
 markdown: ["this page as Markdown", "diese Seite als Markdown", "esta página en Markdown", "cette page en Markdown"]
-badge: ["Badge for your README", "Badge für dein README", "Insignia para tu README", "Badge pour votre README"]
-badgeHint: ["Link your README or download page to this listing.", "Verlinke dein README oder deine Downloadseite mit diesem Eintrag.", "Enlaza tu README o tu página de descarga con esta ficha.", "Liez votre README ou votre page de téléchargement à cette fiche."]
-badgeAlt: ["Download on sloppack", "Bei sloppack herunterladen", "Descargar en sloppack", "Télécharger sur sloppack"]

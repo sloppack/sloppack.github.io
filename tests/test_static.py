@@ -76,11 +76,8 @@ def test_installation(records):
             else:
                 assert len(steps)==1
                 assert copies==['flatpak install --user '+app['flatpakref']]
-            badge=page.xpath('//details[@class="badge-help"]//button/@data-copy')
-            assert len(badge)==2 and all(app['path'] in b and 'sloppack.github.io/badge' in b for b in badge)
         else:
             assert not steps and not copies
-            assert not page.xpath('//details[@class="badge-help"]')
             if app['status']=='demo':
                 assert app['demo'] in hrefs
                 assert app['categories']==['sloppack-demo']
@@ -93,6 +90,7 @@ def test_installation(records):
 
 def test_agent_links_in_footer(home,records):
     for page in [home]+[p for _,_,p in records]:
+        assert not page.xpath('//img[contains(@src,"badge")]')  # badges are for publishers' pages, not ours
         nav=' '.join(page.xpath('//nav//a/@href'))
         footer=page.xpath('//footer//a/@href')
         assert '/AGENTS.md' not in nav and '.json' not in nav

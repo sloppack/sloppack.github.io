@@ -71,5 +71,4 @@ select{padding:9px 8px;background:#13192e;color:white;border-radius:10px;border:
 .install-steps h3{margin:0;font-size:1.12rem}.install-steps h3::before{content:counter(step) ". ";color:#d3adff}
 .install-steps .hint{margin:6px 0 12px}.install-steps .command{padding:12px 0}
 .run{max-width:760px;padding:0 18px;border:1px solid #343950;border-radius:14px;background:#101524}
-.badge-help{max-width:760px}.badge-help img{display:block;margin:10px 0}
 footer p{margin:4px 0}.for-agents{font-size:.8rem;color:#8f9ab3}

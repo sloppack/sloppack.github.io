@@ -20,7 +20,7 @@ class Audit(HTMLParser):
         for key, value in attrs:
             if key.startswith('on') or key in ('style','srcset','srcdoc','ping','formaction'):
                 raise ValueError(f'Unexpected attribute {key}')
-            if key == 'src' and not re.fullmatch(r'/(?:pack\.svg|badge(?:-(?:de|es|fr))?\.svg|media/[a-f0-9]{64}\.(?:png|webp)|catalogue\.[a-f0-9]{96}\.js)',value):
+            if key == 'src' and not re.fullmatch(r'/(?:pack\.svg|media/[a-f0-9]{64}\.(?:png|webp)|catalogue\.[a-f0-9]{96}\.js)',value):
                 raise ValueError('Unexpected asset path')
         if tag=='meta' and 'http-equiv' in fields:
             if fields['http-equiv'].lower()!='content-security-policy':

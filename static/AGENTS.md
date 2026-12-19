@@ -116,7 +116,7 @@ Some software managers only look up the app ID when opening a .flatpakref. Offer
 
 ## Add the download badge
 
-Once the listing shows the app as available, link the README and the app's own download page to it. Use the badge in the language of the page (badge.svg, badge-de.svg, badge-es.svg or badge-fr.svg); the app page on sloppack offers the snippet ready to copy.
+Once the listing shows the app as available, link the README and the app's own download page to it. Use the badge in the language of the page (badge.svg, badge-de.svg, badge-es.svg or badge-fr.svg).
 
     [![Download on sloppack](https://sloppack.github.io/badge.svg)](https://sloppack.github.io/apps/OWNER/REPO/)
 
