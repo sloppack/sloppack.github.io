@@ -1,32 +1,27 @@
-# Slophub publisher experiment
+# sloppack - the home of hastily vide-coded applications
 
-Slophub is a prototype catalogue for publisher-hosted Flatpaks. The intended submission mechanism is the GitHub topic `slophub`. The two [test cases](examples/apps.json) are fixtures only. The second app has no confirmed public install URL yet.
+[Visit the exhibition](https://sloppack.github.io/) · [Official publishing instructions](https://sloppack.github.io/AGENTS.md) · [Agent API](https://sloppack.github.io/api/v1/apps.json)
 
-## Existing GitHub Pages site
+Tell your coding agent “Publish this application on https://sloppack.github.io/”.
 
-Keep one Pages deployment. Build the website first. On a Linux runner with Python 3, Flatpak and GnuPG installed, stage the signed archive repository into the generated site immediately before actions/upload-pages-artifact. Deploy that whole directory. The action reserves the flatpak/ subdirectory and fails on collisions.
+The catalogue discovers public GitHub repositories with the slophub topic. Publishers host their own signed Flatpak remotes. The examples directory contains historical fixtures only.
 
-Generate the workflow fragment from this checkout with
+## Run locally
 
-```sh
-python3 publisher/scaffold.py io.github.example.MyApp --site website/public
-```
-
-Use actions/configure-pages with id `pages` before this step. Pin the publisher action to a reviewed commit before production use. Configure custom domains in Pages settings and enable HTTPS. Keep the publisher URL stable across releases.
-
-Supply a signed OSTree archive at repo/ and one exported binary public key at public.gpg outside the website. Sign all exported app and runtime refs including extensions and run flatpak build-update-repo with signing enabled. Keep private keys out of the staging job. Use a separate signing job or your existing publisher build. The action does not need secrets.
-
-The prototype tests pulls of local refs with a temporary Flatpak installation. It targets single-architecture publishers using the runner architecture. Allow disk space for a temporary pull and the staged copy. The generated reference is at flatpak/APP_ID.flatpakref under the Pages base URL.
-
-Install from the publisher with
+Use Python 3.10+, PyYAML, curl and Hugo 0.172.2.
 
 ```sh
-flatpak install --user https://example.org/flatpak/io.github.example.MyApp.flatpakref
-flatpak update --user
+python3 -B sync.py
+hugo server
 ```
 
-The publisher controls updates. Verify the publisher and signing key before accepting a reference. There is no shared Slophub Flatpak remote.
+The scheduled Pages workflow runs the same checks as static/check.py. The canonical agent guide lives at static/AGENTS.md. The publisher action stages an existing signed archive on a publisher's site.
 
-## Existing native integrations
+To hide a repository edit blocked.yml and push to main. Reasons are public. For example
 
-Publishers already serving signed references can keep their current paths and skip staging. Both examples already have Hugo integration. Do not publish a second copy of the same repository. For discovery, the proposed fallback is a root-level APP_ID.flatpakref at the publisher's Pages base URL.
+```yaml
+blocked-repositories:
+  example/app: "Impersonates another publisher."
+```
+
+Design uses the [official Slopstrap v4.2 stylesheet](https://slopstrap.mikelacher.com/dist/slopstrap.zip) by Mike Lacher, distributed under MIT. Icons and metadata come from their publishers.

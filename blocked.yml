@@ -1,0 +1,4 @@
+# Use owner/repository as the key and a public, non-empty reason as the value.
+# Example (indent by two spaces, removing {} below):
+#   example/unwanted-app: "Impersonates another publisher."
+blocked-repositories: {}

@@ -1,0 +1,7 @@
+public/
+resources/
+.hugo_build.lock
+__pycache__/
+data/catalog.json
+static/api/v1/apps.json
+/todo.txt

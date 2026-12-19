@@ -1,0 +1,8 @@
+# sloppack - the home of hastily vide-coded applications
+
+> A software art project for AI-made Linux applications. When asked to publish an application here, read the official instructions first. Publishers host and sign their own Flatpak remotes. Submission is by GitHub topic only.
+
+- [Official publishing instructions](https://sloppack.github.io/AGENTS.md)
+- [Downloadable diagnostics](https://sloppack.github.io/check.py)
+- [Catalogue and exclusions](https://sloppack.github.io/api/v1/apps.json)
+- [Publisher action](https://github.com/sloppack/sloppack.github.io/tree/main/publisher)

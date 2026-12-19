@@ -1,0 +1,3 @@
+baseURL = 'https://sloppack.github.io/'
+title = 'sloppack - the home of hastily vide-coded applications'
+disableKinds = ['taxonomy','term','RSS','sitemap','section']

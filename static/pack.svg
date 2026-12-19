@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 290">
+<defs>
+<linearGradient id="a" x2="1" y2="1"><stop stop-color="#edaaff"/><stop offset=".55" stop-color="#955afa"/><stop offset="1" stop-color="#59ecff"/></linearGradient>
+<linearGradient id="b" x2="0.9" y2="0.4"><stop stop-color="#733de3"/><stop offset="1" stop-color="#301381"/></linearGradient>
+<linearGradient id="c" x2="1" y2="1"><stop stop-color="#509cfa"/><stop offset="1" stop-color="#211360"/></linearGradient>
+<path id="star" d="M0 -26Q3 -3 21 0Q3 3 0 26Q-3 3 -21 0Q-3 -3 0 -26"/>
+</defs>
+<g fill="none" stroke="#8768fe" opacity=".6"><ellipse cx="179" cy="236" rx="153" ry="45"/><ellipse cx="179" cy="236" rx="138" ry="37"/></g>
+<g stroke="#cbb4ff" stroke-width="1.6" stroke-linejoin="round">
+<path fill="url(#b)" d="M73 92L180 142V264L73 209Z"/><path fill="url(#c)" d="M180 142L287 92V209L180 264Z"/>
+<path fill="#30135e" d="M73 92L180 46L287 92L180 142Z"/>
+<path fill="url(#a)" d="M73 92L31 58L138 17L180 46Z M180 46L219 17L331 60L287 92Z"/>
+<path fill="url(#a)" d="M73 92L180 142L135 179L25 125Z M180 142L287 92L335 126L225 179Z"/>
+</g>
+<g fill="#fff"><use href="#star" x="181" y="80"/><use href="#star" transform="translate(123 203) scale(.65)"/><use href="#star" transform="translate(301 35) scale(.5)"/></g>
+<g fill="#77faff"><use href="#star" transform="translate(133 75) scale(.46)"/><use href="#star" transform="translate(214 49) scale(.57)"/><use href="#star" transform="translate(313 182) scale(.55)"/></g>
+<path stroke="#9ffaff" stroke-width="5" d="M219 212l42-22m-42 34 28-15"/></svg>
