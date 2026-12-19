@@ -66,5 +66,10 @@ select{padding:9px 8px;background:#13192e;color:white;border-radius:10px;border:
 .command button{padding:4px 10px}.history{scroll-margin-top:96px}
 @media(max-width:520px){.install-split{display:grid;grid-template-columns:auto 1fr}.install-split>.slop-btn,.commands summary{padding:0 10px;font-size:.82rem}.command-list{position:static;margin-top:6px;max-height:none}.commands{display:contents}.command-list{grid-column:1/-1}.toolbar select{max-width:100%}}
 .category-picker{display:flex;align-items:center;gap:10px;max-width:100%;color:#c9d3e7}.category-picker select{min-width:0;cursor:pointer}
-.quick-install{max-width:760px;padding:0 16px;border:1px solid #343950;border-radius:12px;background:#101524}
-.detail .repo-choice{margin:14px 0 4px}
+.install-steps{list-style:none;counter-reset:step;padding:0;margin:18px 0 10px;display:grid;gap:14px;max-width:760px}
+.install-steps li{counter-increment:step;padding:16px 18px 4px;border:1px solid #343950;border-radius:14px;background:#101524}
+.install-steps h3{margin:0;font-size:1.12rem}.install-steps h3::before{content:counter(step) ". ";color:#d3adff}
+.install-steps .hint{margin:6px 0 12px}.install-steps .command{padding:12px 0}
+.run{max-width:760px;padding:0 18px;border:1px solid #343950;border-radius:14px;background:#101524}
+.badge-help{max-width:760px}.badge-help img{display:block;margin:10px 0}
+footer p{margin:4px 0}.for-agents{font-size:.8rem;color:#8f9ab3}

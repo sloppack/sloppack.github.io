@@ -60,21 +60,27 @@ def test_records(records,language,validators,site,prefix):
 
 def test_installation(records):
     for _,app,page in records:
-        commands=page.xpath('//details[@class="commands"]//button/@data-copy')
+        steps=page.xpath('//ol[@class="install-steps"]/li')
+        copies=page.xpath('//ol[@class="install-steps"]//button/@data-copy')
         hrefs=page.xpath('//a/@href')
         if app['status']=='available':
             assert app['flatpakref'] in hrefs
-            assert 'flatpak install --user '+app['flatpakref'] in page.xpath('//button/@data-copy')
-            assert commands[-1]=='flatpak run '+app['id']
+            assert page.xpath('//div[@class="run"]//button/@data-copy')==['flatpak run '+app['id']]
             if 'flatpakrepo' in app:
-                assert app['flatpakrepo'] in hrefs
-                assert commands[0]==('flatpak remote-add --user --if-not-exists '
-                                     +app['remote_name']+' '+app['flatpakrepo'])
-                assert commands[1]=='flatpak install --user '+app['remote_name']+' '+app['id']
+                # two steps: 1. add the publisher's repository, 2. install the app from it
+                assert len(steps)==2
+                assert steps[0].xpath('.//a/@href')==[app['flatpakrepo']]
+                assert steps[1].xpath('.//a/@href')==[app['flatpakref']]
+                assert copies==['flatpak remote-add --user --if-not-exists '+app['remote_name']+' '+app['flatpakrepo'],
+                                'flatpak install --user '+app['remote_name']+' '+app['id']]
             else:
-                assert commands[0]=='flatpak install --user '+app['flatpakref']
+                assert len(steps)==1
+                assert copies==['flatpak install --user '+app['flatpakref']]
+            badge=page.xpath('//details[@class="badge-help"]//button/@data-copy')
+            assert len(badge)==2 and all(app['path'] in b and 'sloppack.github.io/badge' in b for b in badge)
         else:
-            assert not commands
+            assert not steps and not copies
+            assert not page.xpath('//details[@class="badge-help"]')
             if app['status']=='demo':
                 assert app['demo'] in hrefs
                 assert app['categories']==['sloppack-demo']
@@ -83,6 +89,45 @@ def test_installation(records):
                 assert '/check.py' in hrefs
                 if app.get('release_url'):
                     assert app['release_url'] in hrefs
+
+
+def test_agent_links_in_footer(home,records):
+    for page in [home]+[p for _,_,p in records]:
+        nav=' '.join(page.xpath('//nav//a/@href'))
+        footer=page.xpath('//footer//a/@href')
+        assert '/AGENTS.md' not in nav and '.json' not in nav
+        assert {'/AGENTS.md','/llms.txt','/check.py'}.issubset(footer)
+        assert any(h.endswith('/index.md') for h in footer)
+        assert any(h.endswith('.json') for h in footer)
+        assert page.xpath('//link[@rel="alternate"][@type="text/markdown"]/@href')[0].endswith('/index.md')
+        assert 'open software art project' not in page.text_content()
+
+
+def test_markdown_pages(site,records,prefix,language):
+    home=(site/prefix.lstrip('/')/'index.md').read_text(encoding='utf-8')
+    assert home.startswith('# sloppack')
+    for path,app,_ in records:
+        md=(site/path.lstrip('/')/'index.md').read_text(encoding='utf-8')
+        name=app['name'].replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
+        assert md.startswith('# '+name+'\n')
+        assert path+'/index.md' in home
+        assert '<' not in md and '<' not in home  # publisher text never becomes raw HTML
+        if app['status']=='available':
+            assert 'flatpak run '+app['id'] in md
+            if 'flatpakrepo' in app:
+                assert md.index('flatpak remote-add')<md.index('flatpak install --user '+app['remote_name'])
+        elif app['status']=='demo':
+            assert app['demo'] in md
+
+
+def test_badges_and_seo(site,home,language):
+    for name in ('badge.svg','badge-de.svg','badge-es.svg','badge-fr.svg'):
+        svg=(site/name).read_text()
+        assert svg.startswith('<svg') and 'script' not in svg and 'href=' not in svg
+    assert (site/'robots.txt').read_text().strip().endswith('sitemap.xml')
+    assert (site/'sitemap.xml').is_file()
+    assert home.xpath('//link[@rel="canonical"]/@href')
+    assert len(home.xpath('//meta[@name="description"]/@content')[0])>60
 
 
 def test_html_policy(site,language,prefix,records):

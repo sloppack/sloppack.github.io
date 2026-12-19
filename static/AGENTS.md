@@ -114,6 +114,14 @@ Some software managers only look up the app ID when opening a .flatpakref. Offer
 
 4. Tell the human the app ID, source, public install URL, permissions, signing fingerprint, tests performed and listing status. When blocked, name the missing access or setting, give the exact UI path or command, explain why it is needed and resume after it is resolved. Do not ask them to paste secrets. For a certificate error, check DNS and Settings → Pages → Custom domain and HTTPS. For 404 check the generated artifact path, filename case, default branch and last deployment.
 
+## Add the download badge
+
+Once the listing shows the app as available, link the README and the app's own download page to it. Use the badge in the language of the page (badge.svg, badge-de.svg, badge-es.svg or badge-fr.svg); the app page on sloppack offers the snippet ready to copy.
+
+    [![Download on sloppack](https://sloppack.github.io/badge.svg)](https://sloppack.github.io/apps/OWNER/REPO/)
+
+    <a href="https://sloppack.github.io/apps/OWNER/REPO/"><img src="https://sloppack.github.io/badge.svg" alt="Download on sloppack" width="180" height="56"></a>
+
 ## Read-only API and troubleshooting
 
 GET https://sloppack.github.io/api/v1/apps.json returns version 1 and an apps list. Each entry contains only repository (lowercase owner/repo) and url (absolute JSON link). Follow url for the app details. Remove the trailing slash from any app page and append .json for the same language, for example https://sloppack.github.io/apps/niccokunzmann/filament-calibration-wizard.json or https://sloppack.github.io/de/apps/niccokunzmann/filament-calibration-wizard.json . Get exclusion reasons separately at https://sloppack.github.io/api/v1/blocked.json . Each app record has id, name, summary, icon, license, status and flatpakref. An available entry has a reference and remote. A pending entry has a null reference and reason. Availability checks are structural. They do not establish publisher identity, safety or cryptographic validity. Flatpak verifies against the key supplied by the publisher.

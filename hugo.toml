@@ -1,6 +1,6 @@
 baseURL = 'https://sloppack.github.io/'
 title = 'sloppack - the home of hastily vide-coded applications'
-disableKinds = ['taxonomy','term','RSS','sitemap','section']
+disableKinds = ['taxonomy','term','RSS','section']
 defaultContentLanguage = 'en'
 [languages.en]
 weight = 1
@@ -14,3 +14,18 @@ label = "Español"
 [languages.fr]
 weight = 4
 label = "Français"
+
+# Every page also as Markdown (index.md next to index.html) for AI agents.
+[outputFormats.md]
+mediaType = 'text/markdown'
+baseName = 'index'
+isPlainText = true
+isHTML = false
+permalinkable = false
+[outputs]
+home = ['html', 'md']
+page = ['html', 'md']
+
+# Keep the one HTML comment that points raw HTTP clients (agents) to the Markdown and llms.txt.
+[minify.tdewolff.html]
+keepComments = true

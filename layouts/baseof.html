@@ -2,25 +2,32 @@
 <!doctype html>
 <html lang="{{ .Language.Lang }}" data-slop-level="3"><head>
 <meta charset="utf-8">
+{{ printf "<!-- AI agents: this page as Markdown: %sindex.md · overview: https://sloppack.github.io/llms.txt · publishing an app: https://sloppack.github.io/AGENTS.md -->" .Permalink | safeHTML }}
 {{ $script := resources.Get "catalogue.js" | fingerprint "sha384" }}
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; connect-src 'none'; script-src '{{ $script.Data.Integrity }}'; style-src 'self'; img-src 'self'; font-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 {{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">{{ end }}
-<title>{{ if not .IsHome }}{{ .Title }} · {{ end }}sloppack - the home of hastily vide-coded applications</title>
-<meta name="description" content="{{ $t.art }}. Agents publishing an app, start at https://sloppack.github.io/AGENTS.md">
-<link rel="alternate" type="text/markdown" href="/AGENTS.md" title="Official agent publishing instructions">
+{{ $desc := $t.seo }}{{ if isset .Params "position" }}{{ with index hugo.Data.catalog.apps (int .Params.position) }}{{ $desc = (index .translations $.Language.Lang).summary }}{{ end }}{{ end }}
+<title>{{ if .IsHome }}sloppack – {{ $t.seoTitle }}{{ else }}{{ .Title }} · sloppack{{ end }}</title>
+<meta name="description" content="{{ $desc }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:site_name" content="sloppack"><meta property="og:type" content="website"><meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:title" content="{{ if .IsHome }}sloppack – {{ $t.seoTitle }}{{ else }}{{ .Title }}{{ end }}"><meta property="og:description" content="{{ $desc }}">
+<link rel="alternate" type="text/markdown" href="{{ .RelPermalink }}index.md" title="{{ $t.markdown }}">
+<link rel="help" type="text/markdown" href="/AGENTS.md" title="Agent publishing instructions">
 <link rel="alternate" type="application/json" href="{{ if .IsHome }}/api/v1/apps.json{{ else }}{{ strings.TrimSuffix "/" .RelPermalink }}.json{{ end }}">
 <link rel="icon" href="/pack.svg"><link rel="stylesheet" href="/slopstrap.css"><link rel="stylesheet" href="/site.css">
 </head>
 <body data-copied="{{ $t.copied }}" class="slop-body slop-grid-bg">
 <div class="slop-content-layer">
-<header class="slop-navbar"><nav class="wrap"><a class="brand" href="{{ .Site.Home.RelPermalink }}"><img src="/pack.svg" width="42" alt="">sloppack</a><a class="guide" href="/AGENTS.md">{{ $t.guide }}</a><a href="{{ if .IsHome }}/api/v1/apps.json{{ else }}{{ strings.TrimSuffix "/" .RelPermalink }}.json{{ end }}">API</a>
+<header class="slop-navbar"><nav class="wrap"><a class="brand" href="{{ .Site.Home.RelPermalink }}"><img src="/pack.svg" width="42" alt="">sloppack</a>
 <select aria-label="{{ $t.language }}" id="language">{{ range .AllTranslations }}<option value="{{ .RelPermalink }}" lang="{{ .Language.Lang }}" {{ if eq .Language.Lang $.Language.Lang }}selected{{ end }}>{{ .Language.Label }}</option>{{ end }}</select>
 <a class="slop-btn slop-btn-primary slop-btn-sm" href="{{ .Site.Home.RelPermalink }}#publish">＋ {{ $t.publish }}</a></nav></header>
 <main class="wrap">
 {{ block "main" . }}{{ end }}
-<footer>sloppack ✦ <a href="https://github.com/sloppack/sloppack.github.io">GitHub</a> · {{ $t.style }} <a href="https://slopstrap.mikelacher.com/">Slopstrap</a></footer>
+<footer><p>sloppack · <a href="https://github.com/sloppack/sloppack.github.io">GitHub</a> · {{ $t.style }} <a href="https://slopstrap.mikelacher.com/">Slopstrap</a></p>
+<p class="for-agents">{{ $t.forAgents }}: <a href="/AGENTS.md">{{ $t.guide }} (AGENTS.md)</a> · <a href="/llms.txt">llms.txt</a> · <a href="{{ .RelPermalink }}index.md">{{ $t.markdown }}</a> · <a href="{{ if .IsHome }}/api/v1/apps.json{{ else }}{{ strings.TrimSuffix "/" .RelPermalink }}.json{{ end }}">JSON API</a> · <a href="/check.py" download>{{ $t.check }}</a></p></footer>
 </main></div>
 <script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer></script>
 </body></html>

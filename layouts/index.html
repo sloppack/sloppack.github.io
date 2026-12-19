@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{ $t := partial "ui.html" . }}{{ $lang := .Language.Lang }}
-<section class="intro"><div><span class="slop-pill">✦ &nbsp; {{ $t.art }}</span>
+<section class="intro"><div>
 <h1 class="slop-h1">{{ $t.lead }} <span class="slop-serif-emphasis slop-text-gradient">{{ $t.emphasis }}</span> {{ $t.ending }}</h1>
 <p>{{ $t.intro }}<br>{{ $t.direct }}</p></div><img src="/pack.svg" alt="" width="310"></section>
 <div class="toolbar"><h2>{{ $t.display }} <small>{{ len hugo.Data.catalog.apps }}</small></h2><label class="category-picker">{{ $t.category }} <select id="category" aria-label="{{ $t.category }}"><option value="all">{{ $t.back }}</option>{{ range hugo.Data.catalog.categories }}<option value="{{ . }}">{{ index $t . | default . }}</option>{{ end }}</select></label><input type="search" aria-label="{{ $t.search }}" placeholder="⌕   {{ $t.search }}"></div>
@@ -15,9 +15,9 @@
 </a></article>{{ end }}</section>
 <p id="empty" hidden>{{ $t.empty }}</p>
 <aside>{{ $t.notice }}</aside>
-<section id="publish" class="slop-card slop-border-l-purple"><h2 class="slop-text-gradient">{{ $t.show }}</h2>
+<section id="publish" class="slop-card slop-border-l-purple"><h2 class="slop-text-gradient">{{ $t.where }}</h2>
+<p>{{ $t.whereText }}</p>
 <p>{{ $t.prompt }}</p>
 <div class="prompt"><code>{{ $t.request }}</code><button data-copy="{{ $t.request }}">{{ $t.copy }}</button></div>
-<p>{{ $t.agents }} · <a href="/AGENTS.md">{{ $t.instructions }}</a> · {{ $t.topic }} <code>slophub</code>.</p>
-<a href="/check.py" download>{{ $t.check }} ↓</a> · <a href="/llms.txt">llms.txt</a> · <a href="/api/v1/apps.json">{{ $t.json }}</a></section>
+<p>{{ $t.topic }} <code>slophub</code>.</p></section>
 {{ end }}

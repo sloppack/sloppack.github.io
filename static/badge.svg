@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Download on sloppack">
+<title>Download on sloppack</title>
+<defs>
+<linearGradient id="a" x2="1" y2="1"><stop stop-color="#edaaff"/><stop offset=".55" stop-color="#955afa"/><stop offset="1" stop-color="#59ecff"/></linearGradient>
+<linearGradient id="b" x2="0.9" y2="0.4"><stop stop-color="#733de3"/><stop offset="1" stop-color="#301381"/></linearGradient>
+<linearGradient id="c" x2="1" y2="1"><stop stop-color="#509cfa"/><stop offset="1" stop-color="#211360"/></linearGradient>
+<linearGradient id="t" x2="1"><stop stop-color="#f3d4ff"/><stop offset="1" stop-color="#9ff4ff"/></linearGradient>
+</defs>
+<rect x=".5" y=".5" width="179" height="55" rx="11" fill="#060b17" stroke="#8768fe"/>
+<g transform="translate(9 9) scale(.135)">
+<g fill="none" stroke="#8768fe" opacity=".6"><ellipse cx="179" cy="236" rx="153" ry="45"/></g>
+<g stroke="#cbb4ff" stroke-width="5" stroke-linejoin="round">
+<path fill="url(#b)" d="M73 92L180 142V264L73 209Z"/><path fill="url(#c)" d="M180 142L287 92V209L180 264Z"/>
+<path fill="#30135e" d="M73 92L180 46L287 92L180 142Z"/>
+<path fill="url(#a)" d="M73 92L31 58L138 17L180 46Z M180 46L219 17L331 60L287 92Z"/>
+<path fill="url(#a)" d="M73 92L180 142L135 179L25 125Z M180 142L287 92L335 126L225 179Z"/></g>
+</g>
+<g font-family="DejaVu Sans,Verdana,Geneva,Arial,sans-serif">
+<text x="66" y="23" font-size="9.5" letter-spacing=".4" fill="#c6cde0">DOWNLOAD ON</text>
+<text x="65" y="45" font-size="22" font-weight="700" fill="url(#t)" textLength="105" lengthAdjust="spacingAndGlyphs">sloppack</text>
+</g></svg>

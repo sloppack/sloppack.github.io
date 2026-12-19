@@ -1,0 +1,2 @@
+{{/* Publisher text in Markdown: no raw HTML. */}}
+{{ return replace (replace (replace . "&" "&amp;") "<" "&lt;") ">" "&gt;" }}
