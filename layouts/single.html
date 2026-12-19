@@ -9,21 +9,26 @@
 {{ if .demo }}<div class="actions"><a class="slop-btn slop-btn-primary" rel="noopener noreferrer" href="{{ .demo }}">{{ $t.demo }} ↗</a><a href="{{ $.Site.Home.RelPermalink }}#sloppack-demo">sloppack-demo</a></div>
 {{ else if .flatpakref }}
 <div class="install-split">
-<a class="slop-btn slop-btn-primary" href="{{ .flatpakref }}">↓ {{ $t.installapp }}</a>
+<a class="slop-btn slop-btn-primary" href="{{ .flatpakref }}">↓ .flatpakref</a>
 <details class="commands"><summary aria-label="{{ $t.commands }}" title="{{ $t.commands }}">{{ $t.commands }} ▾</summary>
 <div class="command-list">
 {{ if .flatpakrepo }}
-{{ partial "command.html" (dict "title" $t.addrepo "copy" $t.copycmd "command" (printf "flatpak remote-add --user --if-not-exists --no-enumerate %s %s" .remote_name .flatpakrepo)) }}
+{{ partial "command.html" (dict "title" $t.addrepo "copy" $t.copycmd "command" (printf "flatpak remote-add --user --if-not-exists %s %s" .remote_name .flatpakrepo)) }}
 {{ partial "command.html" (dict "title" $t.installapp "copy" $t.copycmd "command" (printf "flatpak install --user %s %s" .remote_name .id)) }}
 {{ else }}
 {{ partial "command.html" (dict "title" $t.installapp "copy" $t.copycmd "command" (printf "flatpak install --user %s" .flatpakref)) }}
 {{ end }}
 {{ partial "command.html" (dict "title" $t.runapp "copy" $t.copycmd "command" (printf "flatpak run %s" .id)) }}
 </div></details></div>
+{{ if .flatpakrepo }}
+<p class="repo-choice"><a href="{{ .flatpakrepo }}" rel="noreferrer">↓ {{ $t.repoFile }} (.flatpakrepo)</a></p>
+<p class="hint">{{ $t.bazaar }}</p>
+{{ end }}
+<div class="quick-install">{{ partial "command.html" (dict "title" $t.oneStep "copy" $t.copycmd "command" (printf "flatpak install --user %s" .flatpakref)) }}</div>
 <p class="hint">{{ $t.install }} <code>flatpak update</code>.</p>
 {{ else }}
 {{ with .release_url }}<a class="slop-btn slop-btn-primary" href="{{ . }}" rel="noreferrer">{{ $t.bundle }} ↗</a>{{ end }}
-<p class="pending">{{ if .release_url }}{{ $t.noupdates }}{{ else }}{{ $t.pending }}{{ end }} · {{ if eq .reason "HTTPS certificate error" }}{{ $t.tls }}{{ else }}{{ $t.waiting }}{{ end }}</p>{{ end }}
+<p class="pending">{{ if .release_url }}{{ $t.noupdates }}{{ else }}{{ $t.pending }}{{ end }} · {{ if eq .guidance.code "signing" }}{{ $t.keyMissing }}{{ else if eq .reason "HTTPS certificate error" }}{{ $t.tls }}{{ else }}{{ $t.waiting }}{{ end }}</p>{{ end }}
 {{ with .guidance }}<details class="publish-help"><summary>{{ $t.fix }}</summary>
 <p><a href="{{ .instructions }}">{{ $t.instructions }}</a> · <a href="/check.py" download>{{ $t.check }}</a></p>
 {{ partial "command.html" (dict "title" $t.checkrepo "copy" $t.copycmd "command" .verify) }}</details>{{ end }}

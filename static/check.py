@@ -220,6 +220,8 @@ def guidance(code, repository):
         'metadata': ('Provide exactly one *.metainfo.xml on the default branch. Check component, reverse-DNS id, name and summary. Run appstreamcli validate --no-net on that file and fix errors.', ''),
         'tls': ('Check the repository Website URL and Pages base URL. Verify the certificate covers that hostname. After HTTPS works, regenerate the reference and remote with HTTPS URLs and redeploy.',
                 'In GitHub Settings → Pages check the custom domain, DNS and certificate. Enable Enforce HTTPS when available. Never disable TLS checks.'),
+        'signing': ('Confirm the publisher fingerprint, sign the application and all extensions, and regenerate the signed summary. Export the matching public key as base64 GPGKey in both files, then deploy them together.',
+                    'Configure a protected signing secret if needed. Never paste private keys into chat or disable verification.'),
         'reference': ('Check the deployed APP_ID.flatpakref at the website root or flatpak/ path. Match Name, Branch=stable and exported GPGKey. Verify Url serves summary and summary.sig on the same HTTPS host. Publish one combined Pages artifact.',
                       'If signing is missing, configure the publisher key in protected Actions secrets. Never provide private keys in chat.'),
         'blocked': ('Read the public moderation reason. Do not attempt resubmission under another name.',
@@ -290,6 +292,7 @@ def inspect(repo, blocked, enrich=None, validator=None):
                     demo=f'https://sloppack.github.io/{slug}/')
     base = (meta.get('homepage') or f'https://{owner}.github.io/{slug}').rstrip('/')+'/'
     errors = []
+    signing_issue = False
     for prefix in ('','flatpak/'):
         try:
             body, ref = fetch(safe_path(base+prefix+app+'.flatpakref'))
@@ -299,19 +302,33 @@ def inspect(repo, blocked, enrich=None, validator=None):
             config = configparser.ConfigParser(interpolation=None)
             config.read_string(body.decode())
             fields = config['Flatpak Ref']
-            if fields['Name']!=app or fields['Branch']!='stable' or not base64.b64decode(fields['GPGKey'],validate=True):
-                raise ValueError('Check Name, Branch=stable and GPGKey')
+            if fields['Name']!=app or fields['Branch']!='stable':
+                raise ValueError('Check Name and Branch=stable')
+            try:
+                if not base64.b64decode(fields.get('GPGKey',''),validate=True):
+                    raise ValueError('Missing GPGKey')
+            except ValueError as error:
+                signing_issue=True
+                raise ValueError('Missing or invalid publisher GPGKey') from error
             remote = safe_path(fields['Url'].rstrip('/')+'/')
             if urlsplit(remote).netloc != urlsplit(ref).netloc:
                 raise ValueError('Host repository and reference together')
             for part in ('summary','summary.sig'):
-                data, _ = fetch(remote+part,origin=public_host(remote))
+                try:
+                    data, _ = fetch(remote+part,origin=public_host(remote))
+                except ValueError as error:
+                    if part=='summary.sig' and str(error).startswith('HTTP 404 '):
+                        signing_issue=True
+                    raise
                 if not data or data.lstrip().startswith(b'<'):
+                    signing_issue |= part=='summary.sig'
                     raise ValueError('Missing '+part)
             return dict(item,status='available',flatpakref=ref,remote=remote,**repository_file(ref,fields))
         except (ValueError,KeyError,configparser.Error,OSError) as e:
             errors.append(str(e))
     item['reason'] = 'HTTPS certificate error' if any('curl: (60)' in e for e in errors) else 'Check the signed .flatpakref and remote'
+    if signing_issue:
+        item['reason']='Publisher key or signature missing or invalid'
     item['checks'] = errors
     if enrich:
         try:
@@ -320,7 +337,7 @@ def inspect(repo, blocked, enrich=None, validator=None):
                 item['release_url'] = f'https://github.com/{repo}/releases/latest'
         except (ValueError,OSError,KeyError,subprocess.SubprocessError):
             pass
-    return with_guidance(item, 'tls' if item['reason']=='HTTPS certificate error' else 'reference')
+    return with_guidance(item, 'signing' if signing_issue else 'tls' if item['reason']=='HTTPS certificate error' else 'reference')
 
 
 def diagnose(repository):

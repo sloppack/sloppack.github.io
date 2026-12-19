@@ -68,3 +68,7 @@ bundle: [Manual download on GitHub, Manueller Download auf GitHub, Descarga manu
 noupdates: [Automatic updates unavailable, Keine automatischen Updates, Sin actualizaciones automáticas, Mises à jour automatiques indisponibles]
 fix: [Fix this listing, Eintrag korrigieren, Corregir esta ficha, Corriger cette fiche]
 checkrepo: [Check repository, Repository prüfen, Comprobar repositorio, Vérifier le dépôt]
+repoFile: [Publisher repository, Anbieter-Repository, Repositorio del editor, Dépôt de l’éditeur]
+oneStep: [Install in one command, Mit einem Befehl installieren, Instalar con un comando, Installer en une commande]
+bazaar: [If Bazaar cannot find the ID use the command below or add the publisher repository first via Terminal commands., Wenn Bazaar die ID nicht findet nutze den folgenden Befehl oder füge zuerst das Repository über Terminalbefehle hinzu., Si Bazaar no encuentra el ID usa el siguiente comando o añade primero el repositorio con los comandos de terminal., Si Bazaar ne trouve pas cet identifiant utilisez la commande ci-dessous ou ajoutez le dépôt via les commandes du terminal.]
+keyMissing: [Missing or invalid publisher key or signature, Schlüssel oder Signatur fehlt oder ist ungültig, Clave o firma ausente o no válida, Clé ou signature absente ou non valide]

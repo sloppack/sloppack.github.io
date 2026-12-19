@@ -36,3 +36,21 @@ def test_remediation(code):
     assert fix['instructions']==check.ROOT+'/AGENTS.md'
     assert fix['agent_action']
     assert fix['verify']=='python3 check.py owner/app'
+
+
+@pytest.mark.parametrize('key,sig', [('', b'signature'), ('not-base64!', b'sig'), ('AA==', b'')])
+def test_incomplete_signing_suppresses_install(monkeypatch,key,sig):
+    tree={'sha':'abc','tree':[{'path':'org.example.App.metainfo.xml','type':'blob'}]}
+    meta={'topics':['slophub'],'private':False,'archived':False,'default_branch':'main'}
+    monkeypatch.setattr(check,'api',lambda path: tree if '/git/trees/' in path else meta)
+    def fetch(url,**kwargs):
+        if url.endswith('.xml'):
+            return b'<component><id>org.example.App</id><name>App</name><summary>Draw</summary></component>',url
+        if url.endswith('.flatpakref'):
+            return ('[Flatpak Ref]\nName=org.example.App\nBranch=stable\n'
+                    'Url=https://owner.github.io/repo/\nGPGKey='+key).encode(),url
+        return (sig if url.endswith('summary.sig') else b'summary'),url
+    monkeypatch.setattr(check,'fetch',fetch)
+    result=check.inspect('owner/app',{})
+    assert result['flatpakref'] is None
+    assert result['guidance']['code']=='signing'

@@ -79,7 +79,7 @@ Transfer only repo/ and public.gpg to the Pages job. Ensure the generated websit
 Use a single deployment. Preserve any custom domain in Settings → Pages. Wait for a valid certificate and enable HTTPS. The Pages base URL must include any project path. Build the existing site first or create a public directory with an index.html for a new site. In a Pages job with actions/configure-pages@v5 named with id `pages`, insert this before actions/upload-pages-artifact. The Linux runner needs Python 3, GnuPG and Flatpak.
 
 ```yaml
-- uses: sloppack/sloppack.github.io/publisher@980d1f33c71dedf476b8a18251fa0b55c80cff34
+- uses: sloppack/sloppack.github.io/publisher@ace8711b5a43bd644350ae89871e6b8fff249a88
   with:
     site: public
     base-url: ${{ steps.pages.outputs.base_url }}
@@ -91,6 +91,12 @@ Use a single deployment. Preserve any custom domain in Settings → Pages. Wait 
 Adapt site and app-id. The action reserves public/flatpak/ and checks local signed pulls. Upload the entire public directory and deploy with actions/deploy-pages@v4 and pages:write plus id-token:write permissions. Existing native publishers can skip this action.
 
 The index checks APP_ID.flatpakref and flatpak/APP_ID.flatpakref relative to the website. Required fields in [Flatpak Ref] are Name matching the ID, Branch=stable, Url pointing to the same HTTPS host, and GPGKey containing the base64 public key. Include IsRuntime=false and a suitable RuntimeRepo. Url must expose summary and summary.sig. A GitHub release bundle alone does not provide updates.
+
+## Support Bazaar and other app browsers
+
+The action stages a matching .flatpakrepo beside the .flatpakref. For custom builds export the same base64 public GPGKey and HTTPS Url in both files. Name the repository file after SuggestRemoteName. Never omit the key to work around signing problems. Flatpak can treat a repository without it as unverified.
+
+Some software managers only look up the app ID when opening a .flatpakref. Offer the direct CLI install as well as a repository download. Do not use --no-enumerate for a browsable remote. If an existing remote is hidden, confirm its URL and publisher key first, then use flatpak remote-modify --user --enumerate REMOTE and flatpak update --user --appstream REMOTE. User remotes may not be browsable in every sandboxed frontend. Do not change system settings without authorization.
 
 ## Test, submit, report
 

@@ -64,9 +64,11 @@ def test_installation(records):
         hrefs=page.xpath('//a/@href')
         if app['status']=='available':
             assert app['flatpakref'] in hrefs
+            assert 'flatpak install --user '+app['flatpakref'] in page.xpath('//button/@data-copy')
             assert commands[-1]=='flatpak run '+app['id']
             if 'flatpakrepo' in app:
-                assert commands[0]==('flatpak remote-add --user --if-not-exists --no-enumerate '
+                assert app['flatpakrepo'] in hrefs
+                assert commands[0]==('flatpak remote-add --user --if-not-exists '
                                      +app['remote_name']+' '+app['flatpakrepo'])
                 assert commands[1]=='flatpak install --user '+app['remote_name']+' '+app['id']
             else:

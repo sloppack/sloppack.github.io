@@ -321,7 +321,8 @@
         "code": {
           "enum": [
             "tls",
-            "reference"
+            "reference",
+            "signing"
           ]
         },
         "agent_action": {
