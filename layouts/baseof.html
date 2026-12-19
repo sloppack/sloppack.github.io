@@ -10,12 +10,12 @@
 <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}sloppack - the home of hastily vide-coded applications</title>
 <meta name="description" content="{{ $t.art }}. Agents publishing an app, start at https://sloppack.github.io/AGENTS.md">
 <link rel="alternate" type="text/markdown" href="/AGENTS.md" title="Official agent publishing instructions">
-<link rel="alternate" type="application/json" href="/api/v1/apps.json">
+<link rel="alternate" type="application/json" href="{{ if .IsHome }}/api/v1/apps.json{{ else }}{{ strings.TrimSuffix "/" .RelPermalink }}.json{{ end }}">
 <link rel="icon" href="/pack.svg"><link rel="stylesheet" href="/slopstrap.css"><link rel="stylesheet" href="/site.css">
 </head>
 <body data-copied="{{ $t.copied }}" class="slop-body slop-grid-bg">
 <div class="slop-content-layer">
-<header class="slop-navbar"><nav class="wrap"><a class="brand" href="{{ .Site.Home.RelPermalink }}"><img src="/pack.svg" width="42" alt="">sloppack</a><a class="guide" href="/AGENTS.md">{{ $t.guide }}</a><a href="/api/v1/apps.json">API</a>
+<header class="slop-navbar"><nav class="wrap"><a class="brand" href="{{ .Site.Home.RelPermalink }}"><img src="/pack.svg" width="42" alt="">sloppack</a><a class="guide" href="/AGENTS.md">{{ $t.guide }}</a><a href="{{ if .IsHome }}/api/v1/apps.json{{ else }}{{ strings.TrimSuffix "/" .RelPermalink }}.json{{ end }}">API</a>
 <select aria-label="{{ $t.language }}" id="language">{{ range .AllTranslations }}<option value="{{ .RelPermalink }}" lang="{{ .Language.Lang }}" {{ if eq .Language.Lang $.Language.Lang }}selected{{ end }}>{{ .Language.Label }}</option>{{ end }}</select>
 <a class="slop-btn slop-btn-primary slop-btn-sm" href="{{ .Site.Home.RelPermalink }}#publish">＋ {{ $t.publish }}</a></nav></header>
 <main class="wrap">

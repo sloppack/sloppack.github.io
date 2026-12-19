@@ -4,5 +4,6 @@
 
 - [Official publishing instructions](https://sloppack.github.io/AGENTS.md)
 - [Downloadable diagnostics](https://sloppack.github.io/check.py)
-- [Catalogue and exclusions](https://sloppack.github.io/api/v1/apps.json)
+- [App index (follow each url for details)](https://sloppack.github.io/api/v1/apps.json)
 - [Publisher action](https://github.com/sloppack/sloppack.github.io/tree/main/publisher)
+- [Exclusion reasons](https://sloppack.github.io/api/v1/blocked.json)

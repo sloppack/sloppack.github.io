@@ -99,9 +99,22 @@ The index checks APP_ID.flatpakref and flatpak/APP_ID.flatpakref relative to the
 
 ## Read-only API and troubleshooting
 
-GET https://sloppack.github.io/api/v1/apps.json returns version 1, apps and blocked-repositories. Match repository in lowercase. Each app has id, name, summary, icon, license, status and flatpakref. An available entry has a reference and remote. A pending entry has a null reference and reason. Availability checks are structural. They do not establish publisher identity, safety or cryptographic validity. Flatpak verifies against the key supplied by the publisher.
+GET https://sloppack.github.io/api/v1/apps.json returns version 1 and an apps list. Each entry contains only repository (lowercase owner/repo) and url (absolute JSON link). Follow url for the app details. Remove the trailing slash from any app page and append .json for the same language, for example https://sloppack.github.io/apps/niccokunzmann/filament-calibration-wizard.json or https://sloppack.github.io/de/apps/niccokunzmann/filament-calibration-wizard.json . Get exclusion reasons separately at https://sloppack.github.io/api/v1/blocked.json . Each app record has id, name, summary, icon, license, status and flatpakref. An available entry has a reference and remote. A pending entry has a null reference and reason. Availability checks are structural. They do not establish publisher identity, safety or cryptographic validity. Flatpak verifies against the key supplied by the publisher.
 
 The checker reports live eligibility and separately whether the last published catalogue includes the repository. Exit 0 means listed and live checks passed, 1 means missing, blocked or pending, 2 means diagnostic failure. A blocked name has a public reason. Contact the maintainers through the project's GitHub issues for moderation questions. To withdraw, remove the topic. There is no central sloppack CLI or shared Flatpak remote.
+
+## Choose at most two categories
+
+Pick the most relevant category first. Use one or two AppStream category elements in publisher order. Prefer AudioVideo, Development, Education, Game, Graphics, Network, Office, Science, System or Utility. A registered freedesktop subcategory such as 3DGraphics can be the second. Do not pad the list. Sloppack uses the first two distinct recognized categories and ignores the rest. The checker reports extras without rejecting the app. When no recognized AppStream categories exist, the matching .desktop Categories entry is used.
+
+```xml
+<categories>
+  <category>Graphics</category>
+  <category>3DGraphics</category>
+</categories>
+```
+
+For a changelog link provide CHANGELOG.md or CHANGES.md in the repository root. Declare the actual SPDX project_license and supply LICENSE or LICENSES/ID.txt. Use LicenseRef-proprietary only for proprietary projects. For separate add-remote and install commands, put a matching REMOTE_NAME.flatpakrepo beside the reference. Set SuggestRemoteName in the reference and match the signing key and remote URL in both files.
 
 ## Build a rich multilingual app page
 

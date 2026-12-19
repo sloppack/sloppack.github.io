@@ -50,3 +50,18 @@ select{padding:9px 8px;background:#13192e;color:white;border-radius:10px;border:
 .slop-navbar { background: #090e1c; transform: none; }
 .slop-card:hover, .slop-btn:hover { transform: none; }
 .slop-card::before, .slop-btn-primary::after { content: none; }
+.tags,.install-split {display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px}
+.tag{background:#251e41;color:#e4d7ff;border-radius:12px;padding:3px 9px;font-size:.82rem}
+.info .tag,.info .license {display:inline;margin:0}
+.install-split {gap:2px;position:relative;max-width:720px}
+.install-split>.slop-btn,.commands summary{border-radius:12px 0 0 12px;height:48px;display:flex;align-items:center;justify-content:center}
+.commands{margin:0;color:#fff;font-size:.95rem;min-width:0}
+.commands summary{padding:0 14px;background:#2c2451;border-radius:0 12px 12px 0;list-style:none}
+.commands summary:hover,.commands[open] summary{background:#44327b}
+.commands summary::-webkit-details-marker{display:none}
+.command-list{position:absolute;left:0;right:0;z-index:8;top:100%;background:#101524;border:1px solid #625284;border-radius:14px;box-shadow:0 8px 22px #0008;padding:0 16px;max-height:60vh;overflow:auto}
+.command{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:14px 0}
+.command+.command{border-top:1px solid #343950}
+.command code{grid-column:1/-1;overflow-wrap:anywhere;white-space:pre-wrap;color:#c3efff}
+.command button{padding:4px 10px}.history{scroll-margin-top:96px}
+@media(max-width:520px){.install-split{display:grid;grid-template-columns:auto 1fr}.install-split>.slop-btn,.commands summary{padding:0 10px;font-size:.82rem}.command-list{position:static;margin-top:6px;max-height:none}.commands{display:contents}.command-list{grid-column:1/-1}.toolbar select{max-width:100%}}

@@ -105,6 +105,104 @@ def fetch(url, github=False, hops=4, origin=None):
 def api(path):
     return json.loads(fetch('https://api.github.com/'+path, True)[0])
 
+# Flathub sections and the freedesktop.org menu category registry.
+PRIMARY = ('AudioVideo','Development','Education','Game','Graphics','Network',
+           'Office','Science','System','Utility')
+ADDITIONAL = frozenset("""
+Building Debugger IDE GUIDesigner Profiling RevisionControl Translation Calendar
+ContactManagement Database Dictionary Chart Email Finance FlowChart PDA ProjectManagement
+Presentation Spreadsheet WordProcessor 2DGraphics VectorGraphics RasterGraphics 3DGraphics
+Scanning OCR Photography Publishing Viewer TextTools DesktopSettings HardwareSettings
+Printing PackageManager Dialup InstantMessaging Chat IRCClient Feed FileTransfer HamRadio
+News P2P RemoteAccess Telephony TelephonyTools VideoConference WebBrowser WebDevelopment
+Midi Mixer Sequencer Tuner TV AudioVideoEditing Player Recorder DiscBurning ActionGame
+AdventureGame ArcadeGame BoardGame BlocksGame CardGame KidsGame LogicGame RolePlaying
+Shooter Simulation SportsGame StrategyGame LauncherStore GameTool Exercise Medication
+Mindfulness Nutrition CareProvider Sleep Art Construction Music Languages
+ArtificialIntelligence Astronomy Biology Chemistry ComputerScience DataVisualization
+Economy Electricity Geography Geology Geoscience History Humanities ImageProcessing
+Literature Maps Math NumericalAnalysis MedicalSoftware Physics Robotics Spirituality
+Sports ParallelComputing Amusement Archiving Compression Electronics Emulator Engineering
+FileTools FileManager TerminalEmulator Filesystem Monitor Security Accessibility
+Calculator Clock TextEditor Documentation Adult Core KDE COSMIC GNOME LXQt XFCE DDE GTK Qt
+Motif Java ConsoleOnly Audio Video Settings
+""".split())
+
+
+def categories(values):
+    result = []
+    for value in values:
+        key = (value or '').strip()
+        if (key in PRIMARY or key in ADDITIONAL) and key not in result:
+            result.append(key)
+    return result
+
+
+def catalogue_files(item, doc, tree, raw, branch):
+    files = {entry['path'] for entry in tree if entry['type']=='blob'}
+    app = item['id']
+    repo = item['repository']
+    blob = f'https://github.com/{repo}/blob/{branch}/'
+    selected = categories(n.text for n in doc.findall('categories/category'))
+    if not selected:
+        desktop = next((path for path in sorted(files) if path.split('/')[-1]==app+'.desktop'), None)
+        if desktop:
+            try:
+                ini = configparser.ConfigParser(interpolation=None, strict=False)
+                ini.read_string(fetch(raw+quote(desktop))[0].decode())
+                selected = categories(ini.get('Desktop Entry','Categories',fallback='').split(';'))
+            except (ValueError,OSError,configparser.Error,subprocess.SubprocessError):
+                pass
+    item['categories'] = selected[:2]
+    if len(selected)>2:
+        item['category_warning'] = 'Only the first two categories are used. Ignored: '+', '.join(selected[2:6])
+    if 'links' not in item:
+        return
+    for file in ('CHANGELOG.md','CHANGES.md','NEWS.md','CHANGELOG','NEWS','HISTORY.md','CHANGELOG.rst','CHANGES.rst'):
+        if file in files:
+            item['links']['changelog'] = blob+file
+            break
+    if 'changelog' not in item['links'] and item.get('releases'):
+        item['links']['changelog'] = '#versions'
+    license_id = item['license']
+    if license_id.lower().startswith(('licenseref-proprietary','proprietary')):
+        item['proprietary'] = True
+    else:
+        candidates = ['LICENSE','LICENSE.md','LICENSE.txt','COPYING','COPYING.md']
+        if re.fullmatch(r'[A-Za-z0-9.-]+',license_id):
+            candidates.insert(0,f'LICENSES/{license_id}.txt')
+        for file in candidates:
+            if file in files:
+                item['license_url'] = blob+file
+                break
+        else:
+            if re.fullmatch(r'[A-Za-z0-9.-]+',license_id) and not license_id.startswith('LicenseRef-'):
+                item['license_url'] = 'https://spdx.org/licenses/'+license_id+'.html'
+    # Prefer a screenshot committed in the publisher's own Hugo source tree.
+    for shot in item['screenshots']:
+        path = 'website/static/'+urlsplit(shot['url']).path.lstrip('/')
+        if path in files:
+            shot['url'] = raw+quote(path)
+
+
+def repository_file(ref, fields):
+    name = fields.get('SuggestRemoteName','')
+    if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}',name):
+        return {}
+    url = safe_path(ref.rsplit('/',1)[0]+'/'+name+'.flatpakrepo')
+    try:
+        data, final = fetch(url,origin=public_host(ref))
+        config = configparser.ConfigParser(interpolation=None)
+        config.read_string(data.decode())
+        settings = config['Flatpak Repo']
+        if (final==url and settings['Url'].rstrip('/')==fields['Url'].rstrip('/')
+                and settings['GPGKey']==fields['GPGKey']):
+            return dict(flatpakrepo=url,remote_name=name)
+    except (ValueError,OSError,KeyError,configparser.Error,subprocess.SubprocessError):
+        pass
+    return {}
+
+
 def inspect(repo, blocked, enrich=None):
     if not re.fullmatch(NAME,repo) or repo.endswith(('/.', '/..')):
         raise ValueError('Use owner/repository')
@@ -132,6 +230,7 @@ def inspect(repo, blocked, enrich=None):
                 license=display_text(doc.findtext('project_license',''),80),status='pending',flatpakref=None)
     if enrich:
         enrich(item,doc)
+    catalogue_files(item,doc,tree["tree"],raw,branch)
     owner, slug = repo.split('/')
     if repo in DEMOS and 'sloppack-demo' in meta['topics']:
         return dict(item,status='demo',categories=['sloppack-demo'],
@@ -156,11 +255,18 @@ def inspect(repo, blocked, enrich=None):
                 data, _ = fetch(remote+part,origin=public_host(remote))
                 if not data or data.lstrip().startswith(b'<'):
                     raise ValueError('Missing '+part)
-            return dict(item,status='available',flatpakref=ref,remote=remote)
+            return dict(item,status='available',flatpakref=ref,remote=remote,**repository_file(ref,fields))
         except (ValueError,KeyError,configparser.Error,OSError) as e:
             errors.append(str(e))
     item['reason'] = 'HTTPS certificate error' if any('curl: (60)' in e for e in errors) else 'Check the signed .flatpakref and remote'
     item['checks'] = errors
+    if enrich:
+        try:
+            latest = api(f'repos/{repo}/releases/latest')
+            if any(a['name'].endswith('.flatpak') for a in latest['assets']):
+                item['release_url'] = f'https://github.com/{repo}/releases/latest'
+        except (ValueError,OSError,KeyError,subprocess.SubprocessError):
+            pass
     return item
 
 if __name__=='__main__':
@@ -169,8 +275,10 @@ if __name__=='__main__':
     args=p.parse_args()
     try:
         index=json.loads(fetch(ROOT+'/api/v1/apps.json')[0])
-        result=inspect(args.repository,index['blocked-repositories'])
+        blocks=json.loads(fetch(ROOT+'/api/v1/blocked.json')[0])
+        result=inspect(args.repository,blocks['blocked-repositories'])
         result['listed']=any(x['repository']==args.repository.lower() for x in index['apps'])
+        result['json']=next((x['url'] for x in index['apps'] if x['repository']==args.repository.lower()),None)
         result['instructions']=ROOT+'/AGENTS.md'
         print(json.dumps(result,indent=2))
         raise SystemExit(0 if result['status'] in ('available','demo') and result['listed'] else 1)

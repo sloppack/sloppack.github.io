@@ -1,6 +1,6 @@
 """Normalize publisher data as bounded, plain, multilingual text."""
 from datetime import date
-from static.check import display_text, safe_path
+from static.check import categories, display_text, safe_path
 
 LANG = '{http://www.w3.org/XML/1998/namespace}lang'
 LANGS = ('en', 'de', 'es', 'fr')
@@ -56,7 +56,7 @@ def release_info(node):
 def enrich(app, doc):
     app['developer'] = (one(doc, 'developer/name', 'en', 80) or
                         one(doc, 'developer_name', 'en', 80) or app['repository'].split('/')[0])
-    app['categories'] = [display_text(n.text or '', 36) for n in doc.findall('categories/category')[:6]]
+    app['categories'] = categories(n.text for n in doc.findall('categories/category'))[:2]
     app['links'] = {n.get('type'): https(n) for n in doc.findall('url')[:24]
                     if n.get('type') in ('help', 'homepage', 'bugtracker') and https(n)}
     app['screenshots'] = []

@@ -7,3 +7,8 @@ static/api/v1/apps.json
 /todo.txt
 content/apps/
 static/media/
+static/api/v1/blocked.json
+static/apps/
+static/de/apps/
+static/fr/apps/
+static/es/apps/

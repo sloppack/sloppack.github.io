@@ -5,7 +5,7 @@ if (search && category) {
   const filter = () => {
     let count = 0;
     for (const card of document.querySelectorAll('article')) {
-      card.hidden = (category.value !== 'all' && card.dataset.kind !== category.value)
+      card.hidden = (category.value !== 'all' && !card.dataset.categories.split(' ').includes(category.value))
         || !card.textContent.toLowerCase().includes(search.value.trim().toLowerCase());
       if (!card.hidden) count++;
     }
@@ -13,12 +13,13 @@ if (search && category) {
     document.querySelector('#empty').hidden = count !== 0;
   };
   const restore = () => {
-    category.value = location.hash === '#sloppack-demo' ? 'sloppack-demo' : 'all';
+    const key = location.hash.slice(1);
+    category.value = Array.from(category.options).some(o => o.value === key) ? key : 'all';
     filter();
   };
   search.oninput = filter;
   category.onchange = () => {
-    history.replaceState(null, '', location.pathname + (category.value === 'all' ? '' : '#sloppack-demo'));
+    history.replaceState(null, '', location.pathname + (category.value === 'all' ? '' : '#' + category.value));
     filter();
   };
   window.addEventListener('hashchange', restore);
@@ -27,7 +28,7 @@ if (search && category) {
 document.querySelector('#language').onchange = event => {
   const url = new URL(event.target.value, location.origin);
   if (url.origin === location.origin) {
-    if (location.hash === '#sloppack-demo') url.hash = location.hash;
+    if (category && category.value !== 'all') url.hash = category.value;
     location.assign(url.href);
   }
 };
@@ -47,4 +48,16 @@ for (const button of document.querySelectorAll('[data-copy]')) {
       prompt(label, button.dataset.copy);
     }
   };
+}
+const commands = document.querySelector('.commands');
+if (commands) {
+  document.addEventListener('click', event => {
+    if (!commands.contains(event.target)) commands.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (commands.open && event.key === 'Escape') {
+      commands.open = false;
+      commands.querySelector('summary').focus();
+    }
+  });
 }

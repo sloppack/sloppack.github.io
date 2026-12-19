@@ -8,9 +8,22 @@
 <p dir="auto">{{ $copy.summary }}</p>
 {{ if .demo }}<div class="actions"><a class="slop-btn slop-btn-primary" rel="noopener noreferrer" href="{{ .demo }}">{{ $t.demo }} ↗</a><a href="{{ $.Site.Home.RelPermalink }}#sloppack-demo">sloppack-demo</a></div>
 {{ else if .flatpakref }}
-<div class="actions"><a class="slop-btn slop-btn-primary" href="{{ .flatpakref }}">↓ {{ $t.download }}</a><button data-copy="flatpak install --user {{ .flatpakref }}">{{ $t.cli }}</button></div>
+<div class="install-split">
+<a class="slop-btn slop-btn-primary" href="{{ .flatpakref }}">↓ {{ $t.installapp }}</a>
+<details class="commands"><summary aria-label="{{ $t.commands }}" title="{{ $t.commands }}">{{ $t.commands }} ▾</summary>
+<div class="command-list">
+{{ if .flatpakrepo }}
+{{ partial "command.html" (dict "title" $t.addrepo "copy" $t.copycmd "command" (printf "flatpak remote-add --user --if-not-exists --no-enumerate %s %s" .remote_name .flatpakrepo)) }}
+{{ partial "command.html" (dict "title" $t.installapp "copy" $t.copycmd "command" (printf "flatpak install --user %s %s" .remote_name .id)) }}
+{{ else }}
+{{ partial "command.html" (dict "title" $t.installapp "copy" $t.copycmd "command" (printf "flatpak install --user %s" .flatpakref)) }}
+{{ end }}
+{{ partial "command.html" (dict "title" $t.runapp "copy" $t.copycmd "command" (printf "flatpak run %s" .id)) }}
+</div></details></div>
 <p class="hint">{{ $t.install }} <code>flatpak update</code>.</p>
-{{ else }}<p class="pending">{{ $t.pending }} · {{ if eq .reason "HTTPS certificate error" }}{{ $t.tls }}{{ else }}{{ $t.waiting }}{{ end }}</p>{{ end }}
+{{ else }}
+{{ with .release_url }}<a class="slop-btn slop-btn-primary" href="{{ . }}" rel="noreferrer">{{ $t.bundle }} ↗</a>{{ end }}
+<p class="pending">{{ if .release_url }}{{ $t.noupdates }}{{ else }}{{ $t.pending }}{{ end }} · {{ if eq .reason "HTTPS certificate error" }}{{ $t.tls }}{{ else }}{{ $t.waiting }}{{ end }}</p>{{ end }}
 </section>
 {{ with .screenshots }}<section><h2>{{ $t.screens }}</h2><div class="shots">
 {{ range . }}<figure><button class="frame" aria-label="{{ index .captions $lang }}"><img decoding="async" src="{{ .thumbnail }}" referrerpolicy="no-referrer" alt="{{ index .captions $lang }}"></button>
@@ -21,12 +34,15 @@
 <h2>{{ $t.about }}</h2>
 {{ if $copy.fallback }}<small>{{ $t.fallback }}</small>{{ end }}
 {{ range $copy.description }}<p dir="auto">{{ . }}</p>{{ else }}<p dir="auto">{{ $copy.summary }}</p>{{ end }}
-{{ with .releases }}<section class="history"><h2>{{ $t.versions }}</h2>
+{{ with .releases }}<section class="history" id="versions"><h2>{{ $t.versions }}</h2>
 {{ range first 1 . }}<h3><bdi>{{ .version }}</bdi> <time>{{ .date }}</time></h3>{{ range index .notes $lang }}<p dir="auto">{{ . }}</p>{{ end }}{{ end }}
 {{ if gt (len .) 1 }}<details><summary>{{ $t.older }} ({{ sub (len .) 1 }})</summary>{{ range after 1 . }}<h3><bdi>{{ .version }}</bdi> <time>{{ .date }}</time></h3>{{ range index .notes $lang }}<p dir="auto">{{ . }}</p>{{ end }}{{ end }}</details>{{ end }}</section>{{ end }}
 </div><section class="info"><h2>{{ $t.details }}</h2>
-{{ with .categories }}<p>{{ range $i,$kind := . }}{{ if $i }} · {{ end }}{{ index $t $kind | default $kind }}{{ end }}</p>{{ end }}<p>{{ if .demo }}Web{{ else }}Flatpak{{ end }} · {{ .id }}</p>{{ with .license }}<p>{{ $t.license }} · <bdi>{{ . }}</bdi></p>{{ end }}
+{{ with .categories }}<p class="tags">{{ range . }}<a class="tag" href="{{ $.Site.Home.RelPermalink }}#{{ . }}">{{ index $t . | default . }}</a>{{ end }}</p>{{ end }}
+<p>{{ if .demo }}Web{{ else }}Flatpak{{ end }} · {{ .id }}</p>
+<p>{{ $t.license }} · {{ if .proprietary }}{{ $t.proprietary }}{{ else if .license_url }}<a class="license" href="{{ .license_url }}"><bdi>{{ .license | default $t.terms }}</bdi> ↗</a>{{ else if .license }}<bdi>{{ .license }}</bdi>{{ else }}<a class="license" href="https://choosealicense.com/no-permission/">{{ $t.unspecified }} ↗</a>{{ end }}</p>
 {{ range $kind,$url := .links }}<a href="{{ $url }}">{{ index $t $kind }} ↗</a>{{ end }}
-<a href="https://github.com/{{ .repository }}">{{ $t.source }} ↗</a></section></div>
+<a href="https://github.com/{{ .repository }}">{{ $t.source }} ↗</a>
+<a class="record" href="{{ strings.TrimSuffix "/" $.RelPermalink }}.json">JSON</a></section></div>
 <aside>{{ $t.notice }}</aside>
 {{ end }}{{ end }}
