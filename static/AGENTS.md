@@ -79,7 +79,7 @@ Transfer only repo/ and public.gpg to the Pages job. Ensure the generated websit
 Use a single deployment. Preserve any custom domain in Settings → Pages. Wait for a valid certificate and enable HTTPS. The Pages base URL must include any project path. Build the existing site first. An app without a website of its own needs only an empty public directory: the action then adds an index.html that redirects to the app's page on sloppack (turn it off with `redirect: "false"`). In a Pages job with actions/configure-pages@v5 named with id `pages`, insert this before actions/upload-pages-artifact. The Linux runner needs Python 3, GnuPG and Flatpak.
 
 ```yaml
-- uses: sloppack/sloppack.github.io/publisher@ace8711b5a43bd644350ae89871e6b8fff249a88
+- uses: sloppack/sloppack.github.io/publisher@fbdc8e329ca40e0d6048a309c8a52528420ee231
   with:
     site: public
     base-url: ${{ steps.pages.outputs.base_url }}
