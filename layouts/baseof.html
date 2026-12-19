@@ -1,7 +1,11 @@
 {{ $t := partial "ui.html" . }}
 <!doctype html>
 <html lang="{{ .Language.Lang }}" data-slop-level="3"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+{{ $script := resources.Get "catalogue.js" | fingerprint "sha384" }}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; connect-src 'none'; script-src '{{ $script.Data.Integrity }}'; style-src 'self'; img-src 'self'; font-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 {{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">{{ end }}
 <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}sloppack - the home of hastily vide-coded applications</title>
 <meta name="description" content="{{ $t.art }}. Agents publishing an app, start at https://sloppack.github.io/AGENTS.md">
@@ -9,21 +13,15 @@
 <link rel="alternate" type="application/json" href="/api/v1/apps.json">
 <link rel="icon" href="/pack.svg"><link rel="stylesheet" href="/slopstrap.css"><link rel="stylesheet" href="/site.css">
 </head>
-<body class="slop-body slop-grid-bg">
+<body data-copied="{{ $t.copied }}" class="slop-body slop-grid-bg">
 <div class="slop-orb-layer" aria-hidden="true"><div class="slop-orb slop-orb-purple"></div><div class="slop-orb slop-orb-cyan"></div></div>
 <div class="slop-content-layer">
 <header class="slop-navbar"><nav class="wrap"><a class="brand" href="{{ .Site.Home.RelPermalink }}"><img src="/pack.svg" width="42" alt="">sloppack</a><a class="guide" href="/AGENTS.md">{{ $t.guide }}</a><a href="/api/v1/apps.json">API</a>
-<select aria-label="{{ $t.language }}" onchange="location.assign(this.value)">{{ range .AllTranslations }}<option value="{{ .RelPermalink }}" lang="{{ .Language.Lang }}" {{ if eq .Language.Lang $.Language.Lang }}selected{{ end }}>{{ .Language.Label }}</option>{{ end }}</select>
+<select aria-label="{{ $t.language }}" id="language">{{ range .AllTranslations }}<option value="{{ .RelPermalink }}" lang="{{ .Language.Lang }}" {{ if eq .Language.Lang $.Language.Lang }}selected{{ end }}>{{ .Language.Label }}</option>{{ end }}</select>
 <a class="slop-btn slop-btn-primary slop-btn-sm" href="{{ .Site.Home.RelPermalink }}#publish">＋ {{ $t.publish }}</a></nav></header>
 <main class="wrap">
 {{ block "main" . }}{{ end }}
 <footer>sloppack ✦ <a href="https://github.com/sloppack/sloppack.github.io">GitHub</a> · {{ $t.style }} <a href="https://slopstrap.mikelacher.com/">Slopstrap</a></footer>
-</main></div><script>
-const search=document.querySelector('input[type=search]')
-if(search)search.oninput=e=>{
- let n=0;for(let card of document.querySelectorAll('article')){
- card.hidden=!card.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());if(!card.hidden)n++}
- document.querySelector('small').textContent=n; document.querySelector('#empty').hidden=!!n}
-for(let b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{
- const label=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent={{ $t.copied }}+' ✓';setTimeout(()=>b.textContent=label,1800)}catch{prompt(label,b.dataset.copy)}}
-</script></body></html>
+</main></div>
+<script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer></script>
+</body></html>

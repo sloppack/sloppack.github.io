@@ -3,14 +3,15 @@
 <section class="intro"><div><span class="slop-pill slop-pill-shimmer">✦ &nbsp; {{ $t.art }}</span>
 <h1 class="slop-h1">{{ $t.lead }} <span class="slop-serif-emphasis slop-text-gradient">{{ $t.emphasis }}</span> {{ $t.ending }}</h1>
 <p>{{ $t.intro }}<br>{{ $t.direct }}</p></div><img src="/pack.svg" alt="" width="310"></section>
-<div class="toolbar"><h2>{{ $t.display }} <small>{{ len hugo.Data.catalog.apps }}</small></h2><input type="search" aria-label="{{ $t.search }}" placeholder="⌕   {{ $t.search }}"></div>
+<div class="toolbar"><h2>{{ $t.display }} <small>{{ len hugo.Data.catalog.apps }}</small></h2><select id="category" aria-label="{{ $t.category }}"><option value="all">{{ $t.back }}</option><option value="sloppack-demo">sloppack-demo</option></select><input type="search" aria-label="{{ $t.search }}" placeholder="⌕   {{ $t.search }}"></div>
 <section class="cards" aria-label="{{ $t.display }}">{{ range hugo.Data.catalog.apps }}
 {{ $copy := index .translations $lang }}
-<article class="slop-card" id="{{ .id }}">
+<article class="slop-card" data-kind="{{ if .demo }}sloppack-demo{{ else }}flatpak{{ end }}">
 <a class="app-link" href="{{ $.Site.Home.RelPermalink }}{{ strings.TrimPrefix "/" .path }}">
-<div class="row">{{ if .icon }}<img width="60" height="60" alt="" src="{{ .icon }}">{{ end }}<div><h3>{{ $copy.name }}</h3><span class="source">{{ .developer }}</span></div></div>
-<p>{{ $copy.summary }}</p>
-<div class="actions"><span class="open">{{ $t.open }} →</span>{{ with first 1 .releases }}{{ range . }}<span>v{{ .version }}</span>{{ end }}{{ end }}{{ if not .flatpakref }}<span class="pending">{{ $t.pending }}</span>{{ end }}</div>
+{{ if .demo }}{{ range first 1 .screenshots }}<img class="demo-preview" loading="lazy" src="{{ .url }}" alt="">{{ end }}{{ end }}
+<div class="row">{{ if .icon }}<img width="60" height="60" alt="" src="{{ .icon }}">{{ end }}<div><h3 dir="auto">{{ $copy.name }}</h3><span dir="auto" class="source">{{ .developer }}</span></div></div>
+<p dir="auto">{{ $copy.summary }}</p>
+<div class="actions"><span class="open">{{ $t.open }} →</span>{{ with first 1 .releases }}{{ range . }}<span>v<bdi>{{ .version }}</bdi></span>{{ end }}{{ end }}{{ if .demo }}<span>sloppack-demo</span>{{ else if not .flatpakref }}<span class="pending">{{ $t.pending }}</span>{{ end }}</div>
 </a></article>{{ end }}</section>
 <p id="empty" hidden>{{ $t.empty }}</p>
 <aside>{{ $t.notice }}</aside>

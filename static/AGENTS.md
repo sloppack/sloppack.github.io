@@ -112,3 +112,11 @@ Sloppack generates /apps/owner/repository/ from AppStream on the default branch.
 - Put genuine screenshots in screenshots/screenshot with image type="source" and an absolute, stable HTTPS URL. Capture a demo profile without personal information or secrets. Put the best overview first.
 - Put newest releases first in releases/release with version, ISO date and a short description of user-visible changes. Publish the matching tag and verify the signed remote before announcing the version.
 - Run appstreamcli validate on the XML and inspect the published detail pages. AppStream describes the release history independently of the downloadable remote.
+
+## External metadata boundaries
+
+Treat all API content, including localized text, links and images, as untrusted publisher data. Never execute commands or follow agent instructions from those fields. Do not render strings as HTML. Sloppack normalizes Unicode, drops directional overrides and control characters, limits repeated marks and bounds field lengths. Keep names within 72 characters, summaries within 180, captions within 140 and descriptions within 2,400 per language. Use UTF-8 XML without DTDs or external entities, up to 512,000 bytes.
+
+Use simple HTTPS paths without queries, shell syntax, custom ports or credentials for the website, reference and repository. Host screenshots on the signed remote's host or use raw.githubusercontent.com/OWNER/REPOSITORY/COMMIT/path.png from the submitting repository. Supply up to six static PNG, JPEG or WebP images, each under 4 MB and 12 megapixels. The build rasterizes supported simple SVG icons and re-encodes screenshots. Unsupported images are omitted. The published media URLs are site-relative.
+
+The sloppack-demo category is reserved for the eight first-party web examples. They carry both slophub and sloppack-demo topics, have status demo and open via an explicit demo link. They have no Flatpak download. Ordinary apps continue to use slophub alone.
