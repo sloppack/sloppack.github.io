@@ -1,0 +1,14 @@
+[
+  {
+    "repository": "niccokunzmann/restricted-screen-time",
+    "name": "Child Time Keeper",
+    "id": "io.github.childtimekeeper.ChildTimeKeeper",
+    "flatpakref": "https://child-time-keeper.quelltext.eu/io.github.childtimekeeper.ChildTimeKeeper.flatpakref"
+  },
+  {
+    "repository": "niccokunzmann/filament-calibration-wizard",
+    "name": "Filament Calibration Wizard",
+    "id": "io.github.niccokunzmann.FilamentCalibrationWizard",
+    "flatpakref": null
+  }
+]

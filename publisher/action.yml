@@ -1,0 +1,29 @@
+name: Stage a Sloppack publisher remote
+description: Add a pre-signed Flatpak repository to an existing Pages artifact
+inputs:
+  site:
+    description: Generated website directory
+    required: true
+  base-url:
+    description: HTTPS Pages base URL including any project path
+    required: true
+  repo:
+    description: Signed OSTree archive directory
+    default: repo
+  key:
+    description: Exported binary public key
+    default: public.gpg
+  app-id:
+    description: Application ID on stable
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SITE: ${{ inputs.site }}
+        BASE: ${{ inputs.base-url }}
+        REPO: ${{ inputs.repo }}
+        KEY: ${{ inputs.key }}
+        APP: ${{ inputs.app-id }}
+      run: python3 "$GITHUB_ACTION_PATH/stage.py" "$SITE" "$BASE" "$REPO" "$KEY" "$APP"
