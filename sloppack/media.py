@@ -7,6 +7,8 @@ import sys
 
 from static.check import fetch, public_host, safe_path
 
+WORKER = str(Path(__file__).with_name('render_media.py'))
+
 
 def local_image(url, app, icon=False):
     try:
@@ -18,7 +20,7 @@ def local_image(url, app, icon=False):
             return ''
         data, _ = fetch(url, origin=host)
         result = subprocess.run(
-            [sys.executable, '-I', 'render_media.py', 'icon' if icon else 'shot'],
+            [sys.executable, '-I', WORKER, 'icon' if icon else 'shot'],
             input=data, capture_output=True, env={'PATH':os.defpath}, timeout=12, check=True)
         if not result.stdout.startswith(b'\x89PNG\r\n\x1a\n') or len(result.stdout)>5_000_000:
             return ''
@@ -32,7 +34,7 @@ def local_image(url, app, icon=False):
 def thumbnail(path):
     data = Path('static'+path).read_bytes()
     result = subprocess.run(
-        [sys.executable, '-I', 'render_media.py', 'thumb'],
+        [sys.executable, '-I', WORKER, 'thumb'],
         input=data, capture_output=True, env={'PATH':os.defpath}, timeout=12, check=True)
     if result.stdout[:4]!=b'RIFF' or result.stdout[8:12]!=b'WEBP':
         raise ValueError('Invalid preview')

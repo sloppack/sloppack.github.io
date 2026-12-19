@@ -1,6 +1,6 @@
-from catalogue_api import generate_catalogue
-from media import prepare_media
-from metadata import enrich
+from sloppack.catalogue_api import generate_catalogue
+from sloppack.media import prepare_media
+from sloppack.metadata import enrich
 import yaml, re, shutil
 from pathlib import Path
 from static.check import NAME, api, inspect
@@ -25,11 +25,6 @@ for page in range(1,11):
         try:
             app=inspect(repo,blocks,enrich,validator)
             if app['status'] in ('available','pending','demo'):
-                if app['repository']=='niccokunzmann/filament-calibration-wizard':
-                    for lang,local in yaml.safe_load(Path('data/filament.yaml').read_text()).items():
-                        entry=app['translations'][lang]
-                        if entry['fallback']:
-                            entry.update(local,fallback=False)
                 prepare_media(app)
                 app.pop('checks',None)
                 apps.append(app)

@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from metadata import LANGS
+from sloppack.metadata import LANGS
 from static.check import NAME, PRIMARY, ROOT
 import re
 

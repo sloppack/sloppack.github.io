@@ -1,4 +1,4 @@
-"""Offline fixtures by default. Pass --site-dir public for the deployment artifact."""
+"""Offline fixtures by default. Pass --site-dir=public for the deployment artifact."""
 import json
 import shutil
 import subprocess
@@ -8,8 +8,8 @@ import pytest
 from jsonschema import Draft202012Validator
 from lxml import html
 
-from catalogue_api import generate_catalogue
-from metadata import enrich, LANGS
+from sloppack.catalogue_api import generate_catalogue
+from sloppack.metadata import enrich, LANGS
 from static.check import parse_metadata, with_guidance
 
 

@@ -1,7 +1,7 @@
 import unittest
 from xml.etree.ElementTree import fromstring
 
-from metadata import enrich
+from sloppack.metadata import enrich
 
 
 class MetadataTest(unittest.TestCase):

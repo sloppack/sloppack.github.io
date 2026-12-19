@@ -4,15 +4,14 @@
 
 Tell your coding agent “Publish this application on https://sloppack.github.io/”.
 
-The catalogue discovers public GitHub repositories with the slophub topic. Publishers host their own signed Flatpak remotes. The examples directory contains historical fixtures only.
-
+The catalogue discovers public GitHub repositories with the slophub topic. Publishers host their own signed Flatpak remotes.
 ## Run locally
 
 Use Python 3.13, appstreamcli, librsvg2-bin, curl and Hugo 0.172.2. Install the Python dependencies in a virtual environment.
 
 ```sh
 python3 -m pip install -r requirements-test.txt
-python3 -B sync.py
+python3 -B -m sloppack.sync
 hugo server
 ```
 
@@ -35,6 +34,6 @@ Build requests use public IPv4 addresses pinned to the validated hostname, with 
 
 ## Tests and schemas
 
-Run `python3 -B -m pytest` for the offline fixture suite on Linux. Two xdist workers share one temporary Hugo build and reuse language-specific parses and schema validators. Run `hugo --minify --cleanDestinationDir` after sync, then `python3 -B -m pytest --site-dir public` to check the actual deployment artifact without rebuilding or fetching data. Override worker count with `-n 0` for debugging.
+Run `python3 -B -m pytest` for the offline fixture suite on Linux. Two xdist workers share one temporary Hugo build and reuse language-specific parses and schema validators. Run `hugo --minify --cleanDestinationDir` after sync, then `python3 -B -m pytest --site-dir=public` (with `=`: the option comes from tests/conftest.py) to check the actual deployment artifact without rebuilding or fetching data. Override worker count with `-n 0` for debugging.
 
 The sync step validates incoming AppStream metadata offline. Tests validate the generated [index](static/api/v1/apps.schema.json) and every localized [app record](static/api/v1/app.schema.json) against JSON Schema Draft 2020-12. See the [metadata limits](static/AGENTS.md#external-metadata-boundaries).

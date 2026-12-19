@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from catalogue_api import publish_api
-from metadata import enrich
+from sloppack.catalogue_api import publish_api
+from sloppack.metadata import enrich
 from static.check import catalogue_files, parse_metadata, repository_file
 
 

@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import patch
 
-from metadata import enrich
+from sloppack.metadata import enrich
 from static.check import display_text, parse_metadata, safe_path, fetch
-from render_media import rasterize
+from sloppack.render_media import rasterize
 
 
 class Boundaries(unittest.TestCase):

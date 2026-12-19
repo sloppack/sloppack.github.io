@@ -3,9 +3,9 @@ import json
 import pytest
 from jsonschema import ValidationError
 
-from metadata import LANGS
+from sloppack.metadata import LANGS
 from static.check import PRIMARY, ROOT
-from verify_site import Audit
+from sloppack.verify_site import Audit
 
 
 def test_discovery(site,index):
