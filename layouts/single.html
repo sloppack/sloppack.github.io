@@ -3,41 +3,44 @@
 <a class="back" href="{{ .Site.Home.RelPermalink }}">← {{ $t.back }}</a>
 {{ with index hugo.Data.catalog.apps (int .Params.position) }}
 {{ $copy := index .translations $lang }}
-<section class="detail">
-<div class="row">{{ if .icon }}<img width="96" height="96" src="{{ .icon }}" alt="">{{ end }}<div><h1 dir="auto" class="slop-h2">{{ $copy.name }}</h1><span dir="auto">{{ .developer }}</span></div></div>
-<p dir="auto">{{ $copy.summary }}</p>
-{{ if .demo }}<div class="actions"><a class="slop-btn slop-btn-primary" rel="noopener noreferrer" href="{{ .demo }}">{{ $t.demo }} ↗</a><a href="{{ $.Site.Home.RelPermalink }}#sloppack-demo">sloppack-demo</a></div>
-{{ else if .flatpakref }}
+<section class="app-head">
+<div class="row">{{ if .icon }}<img width="72" height="72" src="{{ .icon }}" alt="">{{ end }}<div><h1 dir="auto" class="slop-h2">{{ $copy.name }}</h1><span dir="auto" class="dev">{{ .developer }}</span></div></div>
+<div class="get">
+{{ if .demo }}<a class="install-btn" rel="noopener noreferrer" href="{{ .demo }}">{{ $t.demo }} ↗</a>
+{{ else if .flatpakref }}<a class="install-btn" href="{{ .flatpakref }}">↓ {{ $t.installapp }}</a>
+<details class="install-menu"><summary aria-label="{{ $t.commands }}" title="{{ $t.commands }}">▾</summary><div class="menu">
 <ol class="install-steps">
 {{ if .flatpakrepo }}
 <li><h3>{{ $t.step1 }}</h3><p class="hint">{{ $t.step1hint }}</p>
-<a class="slop-btn slop-btn-primary" href="{{ .flatpakrepo }}" rel="noreferrer">↓ .flatpakrepo</a>
+<a class="file" href="{{ .flatpakrepo }}" rel="noreferrer">↓ .flatpakrepo</a>
 {{ partial "command.html" (dict "title" $t.addrepo "copy" $t.copycmd "command" (printf "flatpak remote-add --user --if-not-exists %s %s" .remote_name .flatpakrepo)) }}</li>
 <li><h3>{{ $t.step2 }}</h3><p class="hint">{{ $t.step2hint }}</p>
-<a class="slop-btn slop-btn-primary" href="{{ .flatpakref }}">↓ .flatpakref</a>
+<a class="file" href="{{ .flatpakref }}">↓ .flatpakref</a>
 {{ partial "command.html" (dict "title" $t.installapp "copy" $t.copycmd "command" (printf "flatpak install --user %s %s" .remote_name .id)) }}</li>
 {{ else }}
 <li><h3>{{ $t.step2 }}</h3><p class="hint">{{ $t.step2hint }}</p>
-<a class="slop-btn slop-btn-primary" href="{{ .flatpakref }}">↓ .flatpakref</a>
+<a class="file" href="{{ .flatpakref }}">↓ .flatpakref</a>
 {{ partial "command.html" (dict "title" $t.installapp "copy" $t.copycmd "command" (printf "flatpak install --user %s" .flatpakref)) }}</li>
 {{ end }}
 </ol>
 <div class="run">{{ partial "command.html" (dict "title" $t.runapp "copy" $t.copycmd "command" (printf "flatpak run %s" .id)) }}</div>
 <p class="hint">{{ $t.update }} <code>flatpak update</code>.</p>
-{{ else }}
-{{ with .release_url }}<a class="slop-btn slop-btn-primary" href="{{ . }}" rel="noreferrer">{{ $t.bundle }} ↗</a>{{ end }}
-<p class="pending">{{ if .release_url }}{{ $t.noupdates }}{{ else }}{{ $t.pending }}{{ end }} · {{ if eq .guidance.code "signing" }}{{ $t.keyMissing }}{{ else if eq .reason "HTTPS certificate error" }}{{ $t.tls }}{{ else }}{{ $t.waiting }}{{ end }}</p>{{ end }}
+</div></details>
+{{ else }}{{ with .release_url }}<a class="install-btn" href="{{ . }}" rel="noreferrer">{{ $t.bundle }} ↗</a>{{ end }}
+<span class="pending">{{ if .release_url }}{{ $t.noupdates }}{{ else }}{{ $t.pending }}{{ end }}</span>{{ end }}
+</div>
+</section>
+{{ if and (not .demo) (not .flatpakref) }}<p class="pending">{{ if eq .guidance.code "signing" }}{{ $t.keyMissing }}{{ else if eq .reason "HTTPS certificate error" }}{{ $t.tls }}{{ else }}{{ $t.waiting }}{{ end }}</p>{{ end }}
 {{ with .guidance }}<details class="publish-help"><summary>{{ $t.fix }}</summary>
 <p><a href="{{ .instructions }}">{{ $t.instructions }}</a> · <a href="/check.py" download>{{ $t.check }}</a></p>
 {{ partial "command.html" (dict "title" $t.checkrepo "copy" $t.copycmd "command" .verify) }}</details>{{ end }}
-</section>
-{{ with .screenshots }}<section><h2>{{ $t.screens }}</h2><div class="shots">
+{{ with .screenshots }}<section class="carousel" aria-label="{{ $t.screens }}"><div class="shots">
 {{ range . }}<figure><button class="frame" aria-label="{{ index .captions $lang }}"><img decoding="async" src="{{ .thumbnail }}" referrerpolicy="no-referrer" alt="{{ index .captions $lang }}"></button>
 <dialog><button aria-label="{{ $t.close }}">×</button><img src="{{ .url }}" loading="lazy" referrerpolicy="no-referrer" alt="{{ index .captions $lang }}"></dialog>
 <figcaption dir="auto">{{ index .captions $lang }}</figcaption></figure>{{ end }}
-</div></section>{{ end }}
+</div></section>{{ else }}<p class="lead" dir="auto">{{ $copy.summary }}</p>{{ end }}
 <div class="columns"><div>
-<h2>{{ $t.about }}</h2>
+<h2 dir="auto">{{ $copy.summary }}</h2>
 {{ if $copy.fallback }}<small>{{ $t.fallback }}</small>{{ end }}
 {{ range $copy.description }}<p dir="auto">{{ . }}</p>{{ else }}<p dir="auto">{{ $copy.summary }}</p>{{ end }}
 {{ with .releases }}<section class="history" id="versions"><h2>{{ $t.versions }}</h2>
@@ -48,7 +51,6 @@
 <p>{{ if .demo }}Web{{ else }}Flatpak{{ end }} · {{ .id }}</p>
 <p>{{ $t.license }} · {{ if .proprietary }}{{ $t.proprietary }}{{ else if .license_url }}<a class="license" href="{{ .license_url }}"><bdi>{{ .license | default $t.terms }}</bdi> ↗</a>{{ else if .license }}<bdi>{{ .license }}</bdi>{{ else }}<a class="license" href="https://choosealicense.com/no-permission/">{{ $t.unspecified }} ↗</a>{{ end }}</p>
 {{ range $kind,$url := .links }}<a href="{{ $url }}">{{ index $t $kind }} ↗</a>{{ end }}
-<a href="https://github.com/{{ .repository }}">{{ $t.source }} ↗</a>
-<a class="record" href="{{ strings.TrimSuffix "/" $.RelPermalink }}.json">JSON</a></section></div>
+<a href="https://github.com/{{ .repository }}">{{ $t.source }} ↗</a></section></div>
 <aside>{{ $t.notice }}</aside>
 {{ end }}{{ end }}

@@ -72,3 +72,22 @@ select{padding:9px 8px;background:#13192e;color:white;border-radius:10px;border:
 .install-steps .hint{margin:6px 0 12px}.install-steps .command{padding:12px 0}
 .run{max-width:760px;padding:0 18px;border:1px solid #343950;border-radius:14px;background:#101524}
 footer p{margin:4px 0}.for-agents{font-size:.8rem;color:#8f9ab3}
+
+/* App page: like an app store. Name and one small install button first, then screenshots and the description. */
+.app-head{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:6px 0 22px}
+.app-head .row img{border-radius:16px}.app-head h1{margin:0}.app-head .dev{color:#b8c2da;font-size:.95rem}
+.get{display:flex;align-items:stretch;position:relative}
+.install-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px 0 0 10px;background:#7c4dff;color:#fff!important;font-weight:700;text-decoration:none!important;font-size:.95rem}
+.get>.install-btn:only-child,.get>.install-btn:last-child{border-radius:10px}
+.install-btn:hover{background:#9466ff}
+.install-menu{display:flex}.install-menu summary{list-style:none;cursor:pointer;height:100%;display:flex;align-items:center;padding:0 11px;background:#6a3ee6;color:#fff;border-left:1px solid #ffffff40;border-radius:0 10px 10px 0}
+.install-menu summary::-webkit-details-marker{display:none}.install-menu[open] summary{background:#5631c4}
+.install-menu .menu{position:absolute;right:0;top:calc(100% + 8px);z-index:9;width:min(620px,90vw);background:#101524;border:1px solid #3d4560;border-radius:14px;box-shadow:0 10px 28px #000a;padding:14px 18px}
+.install-menu .install-steps{margin:0 0 10px;gap:10px;max-width:none}.install-menu .install-steps li{padding:10px 14px 2px}
+.install-menu .file{font-size:.85rem}.install-menu .run{max-width:none;padding:0 14px}
+.get .pending{align-self:center}
+.carousel{margin:4px 0 30px}.carousel .shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin:0}
+.carousel figure{flex:none;scroll-snap-align:start;max-width:88vw}.carousel .frame img{height:340px;width:auto;max-height:none;max-width:88vw;object-fit:contain}
+.carousel figcaption{max-width:540px}
+.columns h2:first-child{font-size:1.35rem}.lead{font-size:1.1rem;color:#c9d3e7}
+@media(max-width:600px){.carousel .frame img{height:220px}.get{width:100%}.install-btn{flex:1;justify-content:center}}

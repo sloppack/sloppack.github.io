@@ -42,7 +42,8 @@ def test_records(records,language,validators,site,prefix):
         assert app['path']==path+'/'
         assert path==prefix+'/apps/'+app['repository']
         assert page.xpath('//h1')[0].text_content()==app['name']
-        assert page.xpath('//a[@class="record"]/@href')==[path+'.json']
+        assert path+'.json' in page.xpath('//footer//a/@href')  # the JSON record is for agents: footer only
+        assert not page.xpath('//section[@class="info"]//a[contains(@href,".json")]')
         assert {t.get('lang') for t in page.xpath('//select[@id="language"]/option')}==set(LANGS)
         assert set(page.xpath('//select[@id="language"]/option/@value'))=={
             ('' if l=='en' else '/'+l)+'/apps/'+app['repository']+'/' for l in LANGS}
@@ -65,6 +66,9 @@ def test_installation(records):
         hrefs=page.xpath('//a/@href')
         if app['status']=='available':
             assert app['flatpakref'] in hrefs
+            # one small install button at the top, the terminal steps in its menu
+            assert page.xpath('//section[@class="app-head"]//a[@class="install-btn"]/@href')==[app['flatpakref']]
+            assert page.xpath('//details[@class="install-menu"]//ol[@class="install-steps"]')
             assert page.xpath('//div[@class="run"]//button/@data-copy')==['flatpak run '+app['id']]
             if 'flatpakrepo' in app:
                 # two steps: 1. add the publisher's repository, 2. install the app from it

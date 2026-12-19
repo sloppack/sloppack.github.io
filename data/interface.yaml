@@ -74,3 +74,4 @@ step2hint: ["Open the reference with your software manager or copy the command."
 update: ["Updates arrive through your software manager or with", "Updates kommen über die Softwareverwaltung oder mit", "Las actualizaciones llegan por tu gestor de software o con", "Les mises à jour arrivent par votre gestionnaire de logiciels ou avec"]
 forAgents: ["For AI agents", "Für KI-Agenten", "Para agentes de IA", "Pour les agents IA"]
 markdown: ["this page as Markdown", "diese Seite als Markdown", "esta página en Markdown", "cette page en Markdown"]
+commands: ["Install from the terminal", "Im Terminal installieren", "Instalar desde la terminal", "Installer depuis le terminal"]
