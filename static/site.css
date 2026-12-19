@@ -4,3 +4,16 @@ input,button,.prompt{border:1px solid #ffffff30;background:#0b1025;color:#fff;bo
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}article{min-width:0;overflow-wrap:anywhere}article h3{font-size:1.35rem}.row{flex-wrap:nowrap;gap:12px}.row img{flex:none}.source{font-size:.84rem}article p,#publish p{margin:18px 0;color:#ced4e4}.pending{color:#ffce86;font-size:.86rem}.actions{min-height:51px;gap:12px}details,aside,footer{font-size:.87rem;line-height:1.65;color:#b7c1d7;margin-top:18px}summary{cursor:pointer}aside{margin-bottom:42px}footer{padding:22px 0 45px}#publish{scroll-margin-top:95px}.prompt{overflow-wrap:anywhere;color:#cbf5ff}h2,h3{letter-spacing:-.03em}
 @media(max-width:840px){.cards{grid-template-columns:1fr}.intro img{display:none}.intro{padding:32px 0}nav{gap:10px;font-size:.8rem}.brand{font-size:1.13rem}.brand img{width:30px}nav a[href*="json"]{display:none}.toolbar input{width:100%}.row img{width:42px;height:42px}.slop-card{padding:16px}article h3{font-size:1.12rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Keep listings static and avoid filtering the moving background per card. */
+.cards .slop-card {
+  background: #0b1120;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.cards .slop-card, .cards .slop-card * {
+  animation: none;
+  transition: none;
+  transform: none;
+}
+.cards .slop-card::before, .cards .slop-btn-primary::after { content: none; }

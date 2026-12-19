@@ -18,7 +18,7 @@
 <img src="/pack.svg" alt="" width="310"></section>
 <div class="toolbar"><h2>On display <small>{{ len hugo.Data.catalog.apps }}</small></h2><input type="search" aria-label="Search apps" placeholder="⌕   Search apps"></div>
 <section class="cards" aria-label="Applications">{{ range hugo.Data.catalog.apps }}
-<article class="slop-card slop-card-beam" id="{{ .id }}">
+<article class="slop-card" id="{{ .id }}">
 <div class="row">{{ if .icon }}<img width="60" height="60" alt="" src="{{ .icon }}">{{ end }}<div><h3>{{ .name }}</h3><a class="source" href="https://github.com/{{ .repository }}">{{ .repository }} ↗</a></div></div>
 <p>{{ .summary }}.</p>
 <div class="actions">{{ if .flatpakref }}<a class="slop-btn slop-btn-primary" href="{{ .flatpakref }}">↓ Download .flatpakref</a><button data-copy="flatpak install --user {{ .flatpakref }}">Copy CLI</button>{{ else }}<a class="slop-btn slop-btn-secondary" href="https://github.com/{{ .repository }}">View source ↗</a><span class="pending">{{ .reason }}</span>{{ end }}</div>
