@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
-site, base, repo, key, app = sys.argv[1:]
+site, base, repo, key, app, listing = sys.argv[1:]
 site, repo = Path(site).resolve(strict=True), Path(repo).resolve(strict=True)
 url = urlsplit(base)
 if url.scheme != "https" or not url.hostname or url.query or url.fragment or any(c.isspace() for c in base):
@@ -64,4 +64,14 @@ SuggestRemoteName={remote}
 IsRuntime=false
 RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
 GPGKey={key_text}
+""")
+
+# A site without a page of its own (only the Flatpak files) sends visitors to the app's sloppack page.
+if listing and not (site / "index.html").exists():
+    if not re.fullmatch(r"https://sloppack\.github\.io/apps/[\w.-]+/[\w.-]+/", listing, re.ASCII):
+        sys.exit("Unexpected listing URL")
+    (site / "index.html").write_text(f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{app}</title>
+<meta http-equiv="refresh" content="0; url={listing}"><link rel="canonical" href="{listing}"></head>
+<body><p><a href="{listing}">{app} on sloppack</a></p></body></html>
 """)

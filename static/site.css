@@ -91,3 +91,4 @@ footer p{margin:4px 0}.for-agents{font-size:.8rem;color:#8f9ab3}
 .carousel figcaption{max-width:540px}
 .columns h2:first-child{font-size:1.35rem}.lead{font-size:1.1rem;color:#c9d3e7}
 @media(max-width:600px){.carousel .frame img{height:220px}.get{width:100%}.install-btn{flex:1;justify-content:center}}
+.get .browser-link{align-self:center;margin-left:14px;font-size:.9rem}

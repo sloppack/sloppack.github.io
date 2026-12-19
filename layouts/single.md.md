@@ -8,7 +8,7 @@
 - Publisher: {{ partial "md.html" .developer }}
 - Source code: https://github.com/{{ .repository }}
 - Categories: {{ delimit .categories ", " }}
-- {{ if .demo }}Web{{ else }}Flatpak{{ end }}: {{ .id }}
+- {{ if .flatpakref }}Flatpak{{ else if .demo }}Web{{ else }}Flatpak{{ end }}: {{ .id }}
 - {{ $t.license }}: {{ if .proprietary }}{{ $t.proprietary }}{{ else }}{{ .license | default $t.unspecified }}{{ end }}
 {{- range $kind, $url := .links }}{{ if not (hasPrefix $url "#") }}
 - {{ index $t $kind }}: {{ $url }}{{ end }}{{ end }}
@@ -16,7 +16,7 @@
 - Web page: {{ $.Permalink }}
 
 ## Install
-{{ if .demo }}
+{{ if and .demo (not .flatpakref) }}
 {{ $t.demo }}: {{ .demo }}
 {{ else if .flatpakref }}{{ if .flatpakrepo }}
 1. {{ $t.step1 }} (file: {{ .flatpakrepo }}):
@@ -36,7 +36,9 @@
     flatpak run {{ .id }}
 
 {{ $t.update }} `flatpak update`.
-{{ else }}
+{{ with .demo }}
+{{ $t.demo }}: {{ . }}
+{{ end }}{{ else }}
 {{ if .release_url }}{{ $t.noupdates }}: {{ .release_url }}{{ else }}{{ $t.pending }}{{ with .reason }}: {{ partial "md.html" . }}{{ end }}{{ end }}
 {{ with .guidance }}
 {{ $t.checkrepo }}: `{{ .verify }}` (see {{ .instructions }})

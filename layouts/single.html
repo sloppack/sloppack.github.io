@@ -6,7 +6,7 @@
 <section class="app-head">
 <div class="row">{{ if .icon }}<img width="72" height="72" src="{{ .icon }}" alt="">{{ end }}<div><h1 dir="auto" class="slop-h2">{{ $copy.name }}</h1><span dir="auto" class="dev">{{ .developer }}</span></div></div>
 <div class="get">
-{{ if .demo }}<a class="install-btn" rel="noopener noreferrer" href="{{ .demo }}">{{ $t.demo }} ↗</a>
+{{ if and .demo (not .flatpakref) }}<a class="install-btn" rel="noopener noreferrer" href="{{ .demo }}">{{ $t.demo }} ↗</a>
 {{ else if .flatpakref }}<a class="install-btn" href="{{ .flatpakref }}">↓ {{ $t.installapp }}</a>
 <details class="install-menu"><summary aria-label="{{ $t.commands }}" title="{{ $t.commands }}">▾</summary><div class="menu">
 <ol class="install-steps">
@@ -26,6 +26,7 @@
 <div class="run">{{ partial "command.html" (dict "title" $t.runapp "copy" $t.copycmd "command" (printf "flatpak run %s" .id)) }}</div>
 <p class="hint">{{ $t.update }} <code>flatpak update</code>.</p>
 </div></details>
+{{ with .demo }}<a class="browser-link" rel="noopener noreferrer" href="{{ . }}">{{ $t.demo }} ↗</a>{{ end }}
 {{ else }}{{ with .release_url }}<a class="install-btn" href="{{ . }}" rel="noreferrer">{{ $t.bundle }} ↗</a>{{ end }}
 <span class="pending">{{ if .release_url }}{{ $t.noupdates }}{{ else }}{{ $t.pending }}{{ end }}</span>{{ end }}
 </div>
@@ -48,7 +49,7 @@
 {{ if gt (len .) 1 }}<details><summary>{{ $t.older }} ({{ sub (len .) 1 }})</summary>{{ range after 1 . }}<h3><bdi>{{ .version }}</bdi> <time>{{ .date }}</time></h3>{{ range index .notes $lang }}<p dir="auto">{{ . }}</p>{{ end }}{{ end }}</details>{{ end }}</section>{{ end }}
 </div><section class="info"><h2>{{ $t.details }}</h2>
 {{ with .categories }}<p class="tags">{{ range . }}<a class="tag" href="{{ $.Site.Home.RelPermalink }}#{{ . }}">{{ index $t . | default . }}</a>{{ end }}</p>{{ end }}
-<p>{{ if .demo }}Web{{ else }}Flatpak{{ end }} · {{ .id }}</p>
+<p>{{ if .flatpakref }}Flatpak{{ if .demo }} · Web{{ end }}{{ else if .demo }}Web{{ else }}Flatpak{{ end }} · {{ .id }}</p>
 <p>{{ $t.license }} · {{ if .proprietary }}{{ $t.proprietary }}{{ else if .license_url }}<a class="license" href="{{ .license_url }}"><bdi>{{ .license | default $t.terms }}</bdi> ↗</a>{{ else if .license }}<bdi>{{ .license }}</bdi>{{ else }}<a class="license" href="https://choosealicense.com/no-permission/">{{ $t.unspecified }} ↗</a>{{ end }}</p>
 {{ range $kind,$url := .links }}<a href="{{ $url }}">{{ index $t $kind }} ↗</a>{{ end }}
 <a href="https://github.com/{{ .repository }}">{{ $t.source }} ↗</a></section></div>

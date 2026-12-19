@@ -287,9 +287,9 @@ def inspect(repo, blocked, enrich=None, validator=None):
         enrich(item,doc)
     catalogue_files(item,doc,tree["tree"],raw,branch)
     owner, slug = repo.split('/')
-    if repo in DEMOS and 'sloppack-demo' in meta['topics']:
-        return dict(item,status='demo',categories=['sloppack-demo'],
-                    demo=f'https://sloppack.github.io/{slug}/')
+    # The first-party demos open in the browser; once one publishes a signed remote it is installable too.
+    demo = dict(categories=['sloppack-demo'],demo=f'https://sloppack.github.io/{slug}/') \
+        if repo in DEMOS and 'sloppack-demo' in meta['topics'] else {}
     base = (meta.get('homepage') or f'https://{owner}.github.io/{slug}').rstrip('/')+'/'
     errors = []
     signing_issue = False
@@ -323,9 +323,11 @@ def inspect(repo, blocked, enrich=None, validator=None):
                 if not data or data.lstrip().startswith(b'<'):
                     signing_issue |= part=='summary.sig'
                     raise ValueError('Missing '+part)
-            return dict(item,status='available',flatpakref=ref,remote=remote,**repository_file(ref,fields))
+            return dict(item,status='available',flatpakref=ref,remote=remote,**repository_file(ref,fields),**demo)
         except (ValueError,KeyError,configparser.Error,OSError) as e:
             errors.append(str(e))
+    if demo:
+        return dict(item,status='demo',**demo)
     item['reason'] = 'HTTPS certificate error' if any('curl: (60)' in e for e in errors) else 'Check the signed .flatpakref and remote'
     if signing_issue:
         item['reason']='Publisher key or signature missing or invalid'

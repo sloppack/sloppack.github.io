@@ -28,13 +28,17 @@ def sample_apps():
       <releases><release version="1.2"/><release version="1.0"/></releases>
     </component>""")
     apps = []
-    for status in ('available','pending','demo'):
-        app = enrich(dict(id='org.example.Brush', repository='artist/'+status,
+    for kind in ('available','pending','demo','installable-demo'):
+        status = 'available' if kind=='installable-demo' else kind
+        app = enrich(dict(id='org.example.Brush', repository='artist/'+kind,
                           license='MIT', status=status, icon='', flatpakref=None), doc)
         app['links']['changelog']='#versions'
         app['license_url']='https://spdx.org/licenses/MIT.html'
         app["name"] = app["translations"]["en"]["name"]
-        if status=='available':
+        if kind=='installable-demo':
+            app.update(flatpakref='https://example.org/demo/org.example.Brush.flatpakref', remote='https://example.org/demo/repo/',
+                       demo='https://sloppack.github.io/sloppack-example-js/', categories=['sloppack-demo'])
+        elif status=='available':
             app.update(flatpakref='https://example.org/org.example.Brush.flatpakref',
                        remote='https://example.org/repo/', remote_name='brush',
                        flatpakrepo='https://example.org/brush.flatpakrepo')

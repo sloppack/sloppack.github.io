@@ -16,6 +16,9 @@ inputs:
   app-id:
     description: Application ID on stable
     required: true
+  redirect:
+    description: Without an index.html in the site, add one that redirects to the app's sloppack page (true/false)
+    default: "true"
 runs:
   using: composite
   steps:
@@ -26,4 +29,8 @@ runs:
         REPO: ${{ inputs.repo }}
         KEY: ${{ inputs.key }}
         APP: ${{ inputs.app-id }}
-      run: python3 "$GITHUB_ACTION_PATH/stage.py" "$SITE" "$BASE" "$REPO" "$KEY" "$APP"
+        REDIRECT: ${{ inputs.redirect }}
+      run: |
+        LISTING=""
+        if [ "$REDIRECT" = true ]; then LISTING="https://sloppack.github.io/apps/${GITHUB_REPOSITORY,,}/"; fi
+        python3 "$GITHUB_ACTION_PATH/stage.py" "$SITE" "$BASE" "$REPO" "$KEY" "$APP" "$LISTING"

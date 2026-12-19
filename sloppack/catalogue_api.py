@@ -39,7 +39,7 @@ def publish_api(apps, blocks, root=Path('static')):
 
 def generate_catalogue(apps,blocks,root=Path(".")):
     sections=list(PRIMARY)+sorted({key for app in apps for key in app['categories']} - set(PRIMARY))
-    apps.sort(key=lambda a:(a['status']=='demo',a['name']))
+    apps.sort(key=lambda a:('demo' in a,a['name']))
     write_json(root/'data/catalog.json',dict(categories=sections,apps=apps))
     publish_api(apps,blocks,root/"static")
     # All generated pages use publisher-independent paths, even for duplicate app IDs.

@@ -66,6 +66,8 @@ def test_installation(records):
         hrefs=page.xpath('//a/@href')
         if app['status']=='available':
             assert app['flatpakref'] in hrefs
+            if app.get('demo'):
+                assert page.xpath('//a[@class="browser-link"]/@href')==[app['demo']]
             # one small install button at the top, the terminal steps in its menu
             assert page.xpath('//section[@class="app-head"]//a[@class="install-btn"]/@href')==[app['flatpakref']]
             assert page.xpath('//details[@class="install-menu"]//ol[@class="install-steps"]')
