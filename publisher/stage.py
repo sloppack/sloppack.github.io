@@ -1,5 +1,6 @@
 """Stage one signed publisher remote alongside an existing built website."""
 import base64
+import hashlib
 import re
 import shutil
 import sys
@@ -43,12 +44,24 @@ if any(p.is_symlink() for p in repo.rglob("*")):
 target = site / "flatpak"
 target.mkdir()
 shutil.copytree(repo, target / "repo", ignore=lambda path, names: ["tmp"] if Path(path) == repo else [])
+remote = 'app-' + app.replace('.', '-').lower()
+if len(remote) > 63:
+    remote = remote[:48] + '-' + hashlib.sha256(app.encode()).hexdigest()[:12]
+key_text = base64.b64encode(public).decode('ascii')
+repo_url = base.rstrip('/') + '/flatpak/repo/'
+(target / f"{remote}.flatpakrepo").write_text(f"""[Flatpak Repo]
+Title={app}
+Url={repo_url}
+Homepage={base.rstrip('/')}/
+GPGKey={key_text}
+""")
 (target / f"{app}.flatpakref").write_text(f"""[Flatpak Ref]
 Name={app}
 Branch=stable
 Title={app}
-Url={base.rstrip('/')}/flatpak/repo/
+Url={repo_url}
+SuggestRemoteName={remote}
 IsRuntime=false
 RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
-GPGKey={base64.b64encode(public).decode()}
+GPGKey={key_text}
 """)
