@@ -7,8 +7,9 @@ import re
 
 
 class Audit(HTMLParser):
-    def __init__(self):
+    def __init__(self, root=Path("public")):
         super().__init__()
+        self.root = root
         self.policy = ''
         self.integrity = ''
 
@@ -29,7 +30,7 @@ class Audit(HTMLParser):
             src=fields.get('src','')
             if self.integrity or not src.startswith('/catalogue.'):
                 raise ValueError('Unexpected script')
-            raw=(Path('public')/src[1:]).read_bytes()
+            raw=(self.root/src[1:]).read_bytes()
             self.integrity='sha384-'+base64.b64encode(hashlib.sha384(raw).digest()).decode()
             if fields.get('integrity')!=self.integrity:
                 raise ValueError('Script digest mismatch')

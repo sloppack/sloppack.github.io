@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sloppack.github.io/api/v1/apps.schema.json",
+  "title": "Sloppack app index",
+  "type": "object",
+  "required": [
+    "version",
+    "apps"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "apps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "repository",
+          "url"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string",
+            "maxLength": 140,
+            "pattern": "^[a-z0-9-]+/[a-z0-9_.-]+$"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 220,
+            "pattern": "^https://sloppack\\.github\\.io/apps/[a-z0-9-]+/[a-z0-9_.-]+\\.json$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 1000,
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false
+}

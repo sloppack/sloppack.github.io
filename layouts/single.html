@@ -24,6 +24,9 @@
 {{ else }}
 {{ with .release_url }}<a class="slop-btn slop-btn-primary" href="{{ . }}" rel="noreferrer">{{ $t.bundle }} ↗</a>{{ end }}
 <p class="pending">{{ if .release_url }}{{ $t.noupdates }}{{ else }}{{ $t.pending }}{{ end }} · {{ if eq .reason "HTTPS certificate error" }}{{ $t.tls }}{{ else }}{{ $t.waiting }}{{ end }}</p>{{ end }}
+{{ with .guidance }}<details class="publish-help"><summary>{{ $t.fix }}</summary>
+<p><a href="{{ .instructions }}">{{ $t.instructions }}</a> · <a href="/check.py" download>{{ $t.check }}</a></p>
+{{ partial "command.html" (dict "title" $t.checkrepo "copy" $t.copycmd "command" .verify) }}</details>{{ end }}
 </section>
 {{ with .screenshots }}<section><h2>{{ $t.screens }}</h2><div class="shots">
 {{ range . }}<figure><button class="frame" aria-label="{{ index .captions $lang }}"><img decoding="async" src="{{ .thumbnail }}" referrerpolicy="no-referrer" alt="{{ index .captions $lang }}"></button>

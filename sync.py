@@ -1,9 +1,12 @@
-from catalogue_api import publish_api, write_json
+from catalogue_api import generate_catalogue
 from media import prepare_media
-from metadata import enrich, LANGS
-import json, yaml, re
+from metadata import enrich
+import yaml, re, shutil
 from pathlib import Path
-from static.check import NAME, PRIMARY, api, inspect
+from static.check import NAME, api, inspect
+validator=shutil.which("appstreamcli")
+if not validator:
+    raise RuntimeError("Install appstreamcli before synchronizing")
 blocks = yaml.safe_load(Path('blocked.yml').read_text())['blocked-repositories']
 assert all(re.fullmatch(NAME,k) and isinstance(v,str) and v.strip() for k,v in blocks.items())
 blocks = {k.lower():v for k,v in blocks.items()}
@@ -20,7 +23,7 @@ for page in range(1,11):
     for project in result['items']:
         repo=project['full_name']
         try:
-            app=inspect(repo,blocks,enrich)
+            app=inspect(repo,blocks,enrich,validator)
             if app['status'] in ('available','pending','demo'):
                 if app['repository']=='niccokunzmann/filament-calibration-wizard':
                     for lang,local in yaml.safe_load(Path('data/filament.yaml').read_text()).items():
@@ -38,17 +41,4 @@ for page in range(1,11):
         break
 if not apps and result['total_count'] and not blocks:
     raise RuntimeError('No successful listings')
-sections=list(PRIMARY)+sorted({key for app in apps for key in app['categories']} - set(PRIMARY))
-apps.sort(key=lambda a:(a['status']=='demo',a['name']))
-write_json(Path('data/catalog.json'),dict(categories=sections,apps=apps))
-publish_api(apps,blocks)
-# All generated pages use publisher-independent paths, even for duplicate app IDs.
-target=Path("content/apps")
-target.mkdir(parents=True,exist_ok=True)
-for old in target.glob("entry-*.md"):
-    old.unlink()
-for number, app in enumerate(apps):
-    for lang in LANGS:
-        front=dict(title=app['translations'][lang]['name'],position=number,slug=app['repository'].split('/')[1],
-                   url=('' if lang=='en' else '/'+lang)+app['path'])
-        (target/f'entry-{number}.{lang}.md').write_text(json.dumps(front)+'\n')
+generate_catalogue(apps,blocks)

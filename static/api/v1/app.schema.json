@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sloppack.github.io/api/v1/app.schema.json",
+  "title": "Sloppack localized app record",
+  "type": "object",
+  "required": [
+    "repository",
+    "id",
+    "language",
+    "name",
+    "summary",
+    "description",
+    "path",
+    "developer",
+    "icon",
+    "license",
+    "categories",
+    "links",
+    "screenshots",
+    "releases",
+    "translations",
+    "status",
+    "flatpakref"
+  ],
+  "properties": {
+    "repository": {
+      "type": "string",
+      "maxLength": 140,
+      "pattern": "^[a-z0-9-]+/[a-z0-9_.-]+$"
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^[A-Za-z_][A-Za-z0-9_-]*(\\.[A-Za-z_][A-Za-z0-9_-]*){2,}$"
+    },
+    "language": {
+      "enum": [
+        "en",
+        "de",
+        "es",
+        "fr"
+      ]
+    },
+    "name": {
+      "$ref": "#/$defs/name"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "description": {
+      "$ref": "#/$defs/description"
+    },
+    "path": {
+      "type": "string",
+      "maxLength": 160,
+      "pattern": "^/(de/|es/|fr/)?apps/[a-z0-9-]+/[a-z0-9_.-]+/$"
+    },
+    "developer": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "icon": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^/media/[a-f0-9]{64}\\.png$"
+        },
+        {
+          "const": ""
+        }
+      ]
+    },
+    "license": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 36,
+        "pattern": "^[A-Za-z0-9-]+$"
+      },
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "links": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "homepage": {
+          "$ref": "#/$defs/https"
+        },
+        "help": {
+          "$ref": "#/$defs/https"
+        },
+        "bugtracker": {
+          "$ref": "#/$defs/https"
+        },
+        "changelog": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/https"
+            },
+            {
+              "const": "#versions"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "screenshots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "url",
+          "thumbnail",
+          "captions"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^/media/[a-f0-9]{64}\\.png$"
+          },
+          "thumbnail": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^/media/[a-f0-9]{64}\\.webp$"
+          },
+          "captions": {
+            "type": "object",
+            "required": [
+              "en",
+              "de",
+              "es",
+              "fr"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "de": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "es": {
+                "type": "string",
+                "maxLength": 140
+              },
+              "fr": {
+                "type": "string",
+                "maxLength": 140
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 6
+    },
+    "releases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "version",
+          "date",
+          "notes"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10,
+            "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$"
+          },
+          "notes": {
+            "type": "object",
+            "required": [
+              "en",
+              "de",
+              "es",
+              "fr"
+            ],
+            "properties": {
+              "en": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "maxItems": 12
+              },
+              "de": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "maxItems": 12
+              },
+              "es": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "maxItems": 12
+              },
+              "fr": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "maxItems": 12
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 50
+    },
+    "translations": {
+      "type": "object",
+      "required": [
+        "en",
+        "de",
+        "es",
+        "fr"
+      ],
+      "properties": {
+        "en": {
+          "$ref": "#/$defs/localization"
+        },
+        "de": {
+          "$ref": "#/$defs/localization"
+        },
+        "es": {
+          "$ref": "#/$defs/localization"
+        },
+        "fr": {
+          "$ref": "#/$defs/localization"
+        }
+      },
+      "additionalProperties": false
+    },
+    "status": {
+      "enum": [
+        "available",
+        "pending",
+        "demo"
+      ]
+    },
+    "flatpakref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/https"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "license_url": {
+      "$ref": "#/$defs/https"
+    },
+    "proprietary": {
+      "type": "boolean"
+    },
+    "category_warning": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "remote": {
+      "$ref": "#/$defs/https"
+    },
+    "remote_name": {
+      "type": "string",
+      "maxLength": 63,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$"
+    },
+    "flatpakrepo": {
+      "$ref": "#/$defs/https"
+    },
+    "release_url": {
+      "$ref": "#/$defs/https"
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "demo": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^https://sloppack\\.github\\.io/sloppack-example-[a-z]+/$"
+    },
+    "guidance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "agent_action",
+        "owner_action",
+        "verify",
+        "instructions",
+        "checker"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "tls",
+            "reference"
+          ]
+        },
+        "agent_action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner_action": {
+          "type": "string"
+        },
+        "verify": {
+          "type": "string",
+          "pattern": "^python3 check[.]py [a-z0-9-]+/[a-z0-9_.-]+$"
+        },
+        "instructions": {
+          "const": "https://sloppack.github.io/AGENTS.md"
+        },
+        "checker": {
+          "const": "https://sloppack.github.io/check.py"
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "name": {
+      "type": "string",
+      "maxLength": 72,
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 180,
+      "minLength": 1
+    },
+    "description": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 800
+      },
+      "maxItems": 12
+    },
+    "https": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^https://[a-zA-Z0-9.-]+/[a-zA-Z0-9._/-]*$"
+    },
+    "localization": {
+      "type": "object",
+      "required": [
+        "name",
+        "summary",
+        "description",
+        "fallback"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "summary": {
+          "$ref": "#/$defs/summary"
+        },
+        "description": {
+          "$ref": "#/$defs/description"
+        },
+        "fallback": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "dependentRequired": {
+    "remote_name": [
+      "flatpakrepo"
+    ],
+    "flatpakrepo": [
+      "remote_name"
+    ]
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "status": {
+          "const": "available"
+        },
+        "flatpakref": {
+          "$ref": "#/$defs/https"
+        }
+      },
+      "required": [
+        "remote"
+      ]
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "pending"
+        },
+        "flatpakref": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "reason",
+        "guidance"
+      ]
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "demo"
+        },
+        "flatpakref": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "demo"
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from metadata import LANGS
-from static.check import NAME, ROOT
+from static.check import NAME, PRIMARY, ROOT
 import re
 
 
@@ -35,3 +35,20 @@ def publish_api(apps, blocks, root=Path('static')):
                 old.unlink()
     write_json(root/'api/v1/apps.json', {'version':1, 'apps':index})
     write_json(root/'api/v1/blocked.json', {'blocked-repositories':blocks})
+
+
+def generate_catalogue(apps,blocks,root=Path(".")):
+    sections=list(PRIMARY)+sorted({key for app in apps for key in app['categories']} - set(PRIMARY))
+    apps.sort(key=lambda a:(a['status']=='demo',a['name']))
+    write_json(root/'data/catalog.json',dict(categories=sections,apps=apps))
+    publish_api(apps,blocks,root/"static")
+    # All generated pages use publisher-independent paths, even for duplicate app IDs.
+    target=root/"content/apps"
+    target.mkdir(parents=True,exist_ok=True)
+    for old in target.glob("entry-*.md"):
+        old.unlink()
+    for number, app in enumerate(apps):
+        for lang in LANGS:
+            front=dict(title=app['translations'][lang]['name'],position=number,slug=app['repository'].split('/')[1],
+                       url=('' if lang=='en' else '/'+lang)+app['path'])
+            (target/f'entry-{number}.{lang}.md').write_text(json.dumps(front)+'\n')

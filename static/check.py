@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Sloppack publisher diagnostics. Python 3.10+ and curl. No installation or execution of publisher code."""
 import unicodedata
+import tempfile
+import shutil
+from pathlib import Path
 import argparse, base64, configparser, ipaddress, json, os, re, socket, subprocess
 from urllib.parse import urlsplit, quote
 from xml.etree import ElementTree as ET
@@ -203,27 +206,77 @@ def repository_file(ref, fields):
     return {}
 
 
-def inspect(repo, blocked, enrich=None):
+class InvalidMetadata(ValueError):
+    """A package problem that the publisher can fix before retrying."""
+
+
+def guidance(code, repository):
+    """Only return trusted instructions. Never turn publisher strings into commands."""
+    steps = {
+        'repository': ('Check the public owner/repository and the default branch. Do not publish private code.',
+                       'Confirm the intended public repository and its visibility.'),
+        'topic': ('After packaging, add the slophub topic in GitHub repository settings or with gh repo edit OWNER/REPO --add-topic slophub.',
+                  'Grant repository topic access if the agent cannot edit topics.'),
+        'metadata': ('Provide exactly one *.metainfo.xml on the default branch. Check component, reverse-DNS id, name and summary. Run appstreamcli validate --no-net on that file and fix errors.', ''),
+        'tls': ('Check the repository Website URL and Pages base URL. Verify the certificate covers that hostname. After HTTPS works, regenerate the reference and remote with HTTPS URLs and redeploy.',
+                'In GitHub Settings → Pages check the custom domain, DNS and certificate. Enable Enforce HTTPS when available. Never disable TLS checks.'),
+        'reference': ('Check the deployed APP_ID.flatpakref at the website root or flatpak/ path. Match Name, Branch=stable and exported GPGKey. Verify Url serves summary and summary.sig on the same HTTPS host. Publish one combined Pages artifact.',
+                      'If signing is missing, configure the publisher key in protected Actions secrets. Never provide private keys in chat.'),
+        'blocked': ('Read the public moderation reason. Do not attempt resubmission under another name.',
+                    'Contact the catalogue maintainers if the exclusion is incorrect.'),
+        'refresh': ('Confirm the topic is visible in GitHub search. Wait for the next scheduled catalogue refresh and compare the published app JSON to the current repository.', ''),
+        'diagnostic': ('Check connectivity and GitHub API rate limits. Retry before changing publisher files.', ''),
+    }
+    agent, owner = steps[code]
+    return dict(code=code,agent_action=agent,owner_action=owner,
+                verify='python3 check.py '+repository, checker=ROOT+'/check.py', instructions=ROOT+'/AGENTS.md')
+
+
+def with_guidance(result, code):
+    result['guidance']=guidance(code,result['repository'])
+    return result
+
+
+def validate_appstream(xml, app, executable):
+    """Run the standard validator offline, only after the bounded XML parser."""
+    with tempfile.TemporaryDirectory() as tmp:
+        file=Path(tmp)/(app+'.metainfo.xml')
+        file.write_bytes(xml)
+        check=subprocess.run([executable,'validate','--no-net',str(file)],
+                             cwd=tmp,env={'PATH':os.defpath,'HOME':tmp,'LC_ALL':'C.UTF-8'},
+                             capture_output=True,timeout=8)
+        if check.returncode:
+            raise InvalidMetadata('AppStream validation failed. Run appstreamcli validate --no-net on your .metainfo.xml file.')
+
+
+def inspect(repo, blocked, enrich=None, validator=None):
     if not re.fullmatch(NAME,repo) or repo.endswith(('/.', '/..')):
         raise ValueError('Use owner/repository')
     repo = repo.lower()
     if repo in blocked:
-        return dict(repository=repo,status='blocked',reason=blocked[repo])
+        return with_guidance(dict(repository=repo,status='blocked',reason=blocked[repo]),'blocked')
     meta = api('repos/'+repo)
-    if meta['archived'] or meta['private'] or 'slophub' not in meta['topics']:
-        return dict(repository=repo,status='excluded',reason='Use a public unarchived repository and add topic slophub.')
+    if meta['archived'] or meta['private']:
+        return with_guidance(dict(repository=repo,status='excluded',reason='Not public or archived'),'repository')
+    if 'slophub' not in meta['topics']:
+        return with_guidance(dict(repository=repo,status='excluded',reason='Missing slophub topic'),'topic')
     branch = quote(meta['default_branch'],safe='')
     tree = api(f'repos/{repo}/git/trees/{branch}?recursive=1')
     paths = [f['path'] for f in tree['tree'] if f['path'].endswith('.metainfo.xml') and f['type']=='blob']
     if len(paths)!=1:
-        return dict(repository=repo,status='excluded',reason='Provide exactly one *.metainfo.xml on the default branch.')
+        return with_guidance(dict(repository=repo,status='excluded',reason='Expected one *.metainfo.xml file'),'metadata')
     raw = f'https://raw.githubusercontent.com/{repo}/{tree["sha"]}/'
     xml = fetch(raw+quote(paths[0]))[0]
-    doc = parse_metadata(xml)
+    try:
+        doc = parse_metadata(xml)
+    except (ET.ParseError,ValueError) as exc:
+        raise InvalidMetadata('Invalid AppStream XML') from exc
     app, name, summary = [(doc.findtext(k) or '').strip() for k in ('id','name','summary')]
     name,summary = display_text(name,72),display_text(summary,180)
     if len(app)>255 or not re.fullmatch(r'[A-Za-z_][\w-]*(?:\.[A-Za-z_][\w-]*){2,}', app, re.ASCII) or not name or not summary:
-        raise ValueError('Provide a reverse DNS id, name and summary in AppStream')
+        raise InvalidMetadata('Provide a reverse DNS id, name and summary in AppStream')
+    if validator:
+        validate_appstream(xml,app,validator)
     icon = paths[0].rsplit('/',1)[0]+'/' + app+'.svg' if '/' in paths[0] else app+'.svg'
     item = dict(repository=repo,id=app,name=name[:100],summary=summary[:250],
                 icon=raw+quote(icon) if any(f['path']==icon for f in tree['tree']) else '',
@@ -267,21 +320,48 @@ def inspect(repo, blocked, enrich=None):
                 item['release_url'] = f'https://github.com/{repo}/releases/latest'
         except (ValueError,OSError,KeyError,subprocess.SubprocessError):
             pass
-    return item
+    return with_guidance(item, 'tls' if item['reason']=='HTTPS certificate error' else 'reference')
+
+
+def diagnose(repository):
+    if not re.fullmatch(NAME,repository) or repository.endswith(('/.', '/..')):
+        raise ValueError('Use owner/repository')
+    repo=repository.lower()
+    index=json.loads(fetch(ROOT+'/api/v1/apps.json')[0])
+    blocks=json.loads(fetch(ROOT+'/api/v1/blocked.json')[0])
+    validator=shutil.which('appstreamcli')
+    try:
+        result=inspect(repo,blocks['blocked-repositories'],validator=validator)
+    except InvalidMetadata as exc:
+        result=with_guidance(dict(repository=repo,status='excluded',reason=str(exc)),'metadata')
+    except ValueError as exc:
+        if not str(exc).startswith('HTTP 404 https://api.github.com/repos/'):
+            raise
+        result=with_guidance(dict(repository=repo,status='excluded',reason='Repository unavailable'),'repository')
+    result['appstreamcli_installed']=bool(validator)
+    if not validator:
+        result['validation_note']='Install appstreamcli for the full offline XML validation used by the catalogue build.'
+    result['json']=next((x['url'] for x in index['apps'] if x['repository']==repo),None)
+    result['listed']=bool(result['json'])
+    result['instructions']=ROOT+'/AGENTS.md'
+    if result['status'] in ('available','demo'):
+        if result['listed']:
+            live=json.loads(fetch(ROOT+'/apps/'+repo+'.json')[0])
+            if all(live.get(k)==result.get(k) for k in ('id','status','flatpakref','categories')):
+                return result
+        with_guidance(result,'refresh')
+    return result
+
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('repository', help='owner/repository')
     args=p.parse_args()
     try:
-        index=json.loads(fetch(ROOT+'/api/v1/apps.json')[0])
-        blocks=json.loads(fetch(ROOT+'/api/v1/blocked.json')[0])
-        result=inspect(args.repository,blocks['blocked-repositories'])
-        result['listed']=any(x['repository']==args.repository.lower() for x in index['apps'])
-        result['json']=next((x['url'] for x in index['apps'] if x['repository']==args.repository.lower()),None)
-        result['instructions']=ROOT+'/AGENTS.md'
+        result=diagnose(args.repository)
         print(json.dumps(result,indent=2))
-        raise SystemExit(0 if result['status'] in ('available','demo') and result['listed'] else 1)
+        raise SystemExit(1 if 'guidance' in result else 0)
     except Exception as error:
-        print(json.dumps({'error':str(error),'instructions':ROOT+'/AGENTS.md'}))
+        repo=args.repository if re.fullmatch(NAME,args.repository) else 'OWNER/REPO'
+        print(json.dumps({'error':str(error),'guidance':guidance('diagnostic',repo)}))
         raise SystemExit(2)
