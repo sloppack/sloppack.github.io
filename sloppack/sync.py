@@ -17,7 +17,7 @@ for old in media.iterdir():
         old.unlink()
 apps=[]
 for page in range(1,11):
-    result=api(f'search/repositories?q=topic:slophub+archived:false+fork:true&per_page=100&page={page}')
+    result=api(f'search/repositories?q=topic:sloppack+archived:false+fork:true&per_page=100&page={page}')
     if result['incomplete_results'] or result['total_count']>1000:
         raise RuntimeError('Incomplete search')
     for project in result['items']:

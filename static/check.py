@@ -215,7 +215,7 @@ def guidance(code, repository):
     steps = {
         'repository': ('Check the public owner/repository and the default branch. Do not publish private code.',
                        'Confirm the intended public repository and its visibility.'),
-        'topic': ('After packaging, add the slophub topic in GitHub repository settings or with gh repo edit OWNER/REPO --add-topic slophub.',
+        'topic': ('After packaging, add the sloppack topic in GitHub repository settings or with gh repo edit OWNER/REPO --add-topic sloppack.',
                   'Grant repository topic access if the agent cannot edit topics.'),
         'metadata': ('Provide exactly one *.metainfo.xml on the default branch. Check component, reverse-DNS id, name and summary. Run appstreamcli validate --no-net on that file and fix errors.', ''),
         'tls': ('Check the repository Website URL and Pages base URL. Verify the certificate covers that hostname. After HTTPS works, regenerate the reference and remote with HTTPS URLs and redeploy.',
@@ -260,8 +260,8 @@ def inspect(repo, blocked, enrich=None, validator=None):
     meta = api('repos/'+repo)
     if meta['archived'] or meta['private']:
         return with_guidance(dict(repository=repo,status='excluded',reason='Not public or archived'),'repository')
-    if 'slophub' not in meta['topics']:
-        return with_guidance(dict(repository=repo,status='excluded',reason='Missing slophub topic'),'topic')
+    if 'sloppack' not in meta['topics']:
+        return with_guidance(dict(repository=repo,status='excluded',reason='Missing sloppack topic'),'topic')
     branch = quote(meta['default_branch'],safe='')
     tree = api(f'repos/{repo}/git/trees/{branch}?recursive=1')
     paths = [f['path'] for f in tree['tree'] if f['path'].endswith('.metainfo.xml') and f['type']=='blob']

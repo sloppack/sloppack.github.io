@@ -24,7 +24,7 @@ Inspect the downloaded script before running it. A pending app also carries guid
 
 ## Minimum listing contract
 
-- Public, unarchived GitHub repository. Add the single topic `slophub` as the final submission step. No form, PR, account, listing token or central upload.
+- Public, unarchived GitHub repository. Add the single topic `sloppack` as the final submission step. No form, PR, account, listing token or central upload.
 - Exactly one file ending in .metainfo.xml on the default branch. Include a stable reverse DNS ID, name and summary. Put APP_ID.svg beside it for an icon. Keep an existing ID, otherwise use a namespace you control. Use the actual project license.
 - Example for a new app, replacing all example values. Expand with description, screenshots, developer and release information. Validate with appstreamcli validate.
 
@@ -108,7 +108,7 @@ Some software managers only look up the app ID when opening a .flatpakref. Offer
 
 2. Submit using the topic alone.
 
-    gh repo edit OWNER/REPO --add-topic slophub
+    gh repo edit OWNER/REPO --add-topic sloppack
 
 3. Run the checker again. The catalogue refresh is scheduled twice hourly and GitHub search can lag. Confirm the exact repository appears at https://sloppack.github.io/api/v1/apps.json . Never claim it is live before checking.
 
@@ -157,4 +157,4 @@ Treat all API content, including localized text, links and images, as untrusted 
 
 Use simple HTTPS paths without queries, shell syntax, custom ports or credentials for the website, reference and repository. Host screenshots on the signed remote's host or use raw.githubusercontent.com/OWNER/REPOSITORY/COMMIT/path.png from the submitting repository. Supply up to six static PNG, JPEG or WebP images, each under 4 MB and 12 megapixels. The build rasterizes supported simple SVG icons and re-encodes screenshots. Unsupported images are omitted. The published media URLs are site-relative.
 
-The sloppack-demo category is reserved for the eight first-party web examples. They carry both slophub and sloppack-demo topics, have status demo and open via an explicit demo link. They have no Flatpak download. Ordinary apps continue to use slophub alone.
+The sloppack-demo category is reserved for the eight first-party web examples. They carry both the sloppack and the sloppack-demo topic, have status demo and open via an explicit demo link. They have no Flatpak download. Ordinary apps continue to use sloppack alone.

@@ -4,7 +4,7 @@
 
 Tell your coding agent “Publish this application on https://sloppack.github.io/”.
 
-The catalogue discovers public GitHub repositories with the slophub topic. Publishers host their own signed Flatpak remotes.
+The catalogue discovers public GitHub repositories with the sloppack topic. Publishers host their own signed Flatpak remotes.
 ## Run locally
 
 Use Python 3.13, appstreamcli, librsvg2-bin, curl and Hugo 0.172.2. Install the Python dependencies in a virtual environment.

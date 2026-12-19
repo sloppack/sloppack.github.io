@@ -41,7 +41,7 @@ def test_remediation(code):
 @pytest.mark.parametrize('key,sig', [('', b'signature'), ('not-base64!', b'sig'), ('AA==', b'')])
 def test_incomplete_signing_suppresses_install(monkeypatch,key,sig):
     tree={'sha':'abc','tree':[{'path':'org.example.App.metainfo.xml','type':'blob'}]}
-    meta={'topics':['slophub'],'private':False,'archived':False,'default_branch':'main'}
+    meta={'topics':['sloppack'],'private':False,'archived':False,'default_branch':'main'}
     monkeypatch.setattr(check,'api',lambda path: tree if '/git/trees/' in path else meta)
     def fetch(url,**kwargs):
         if url.endswith('.xml'):
