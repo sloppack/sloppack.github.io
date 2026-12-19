@@ -8,8 +8,8 @@ assert all(re.fullmatch(NAME,k) and isinstance(v,str) and v.strip() for k,v in b
 blocks = {k.lower():v for k,v in blocks.items()}
 media=Path('static/media')
 media.mkdir(exist_ok=True)
-for old in media.glob('*.png'):
-    if re.fullmatch('[a-f0-9]{64}.png',old.name):
+for old in media.iterdir():
+    if re.fullmatch('[a-f0-9]{64}[.](png|webp)',old.name):
         old.unlink()
 apps=[]
 for page in range(1,11):

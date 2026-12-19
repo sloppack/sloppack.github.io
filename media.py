@@ -29,6 +29,18 @@ def local_image(url, app, icon=False):
         return ''
 
 
+def thumbnail(path):
+    data = Path('static'+path).read_bytes()
+    result = subprocess.run(
+        [sys.executable, '-I', 'render_media.py', 'thumb'],
+        input=data, capture_output=True, env={'PATH':os.defpath}, timeout=12, check=True)
+    if result.stdout[:4]!=b'RIFF' or result.stdout[8:12]!=b'WEBP':
+        raise ValueError('Invalid preview')
+    name = hashlib.sha256(result.stdout).hexdigest()+'.webp'
+    (Path('static/media') / name).write_bytes(result.stdout)
+    return '/media/'+name
+
+
 def prepare_media(app):
     if app['icon']:
         app['icon'] = local_image(app['icon'], app, icon=True)
@@ -36,5 +48,8 @@ def prepare_media(app):
     for shot in app['screenshots'][:6]:
         path = local_image(shot['url'], app)
         if path:
-            shots.append(dict(shot, url=path))
+            try:
+                shots.append(dict(shot, url=path, thumbnail=thumbnail(path)))
+            except (ValueError, OSError, subprocess.SubprocessError):
+                continue
     app['screenshots'] = shots

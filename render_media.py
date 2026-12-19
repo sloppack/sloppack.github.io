@@ -50,7 +50,13 @@ if __name__=='__main__':
     with Image.open(io.BytesIO(data),formats=['PNG','JPEG','WEBP']) as img:
         if img.width*img.height>12000000 or getattr(img,'is_animated',False):
             raise ValueError('Unsupported dimensions or animation')
-        img.thumbnail((1600,1200))
+        if sys.argv[1]=='thumb':
+            img.thumbnail((560,480))
+        else:
+            img.thumbnail((1600,1200))
         clean=img.convert('RGBA')
         clean.info.clear()
-        clean.save(sys.stdout.buffer,format='PNG')
+        if sys.argv[1]=='thumb':
+            clean.save(sys.stdout.buffer,format='WEBP',quality=78)
+        else:
+            clean.save(sys.stdout.buffer,format='PNG')

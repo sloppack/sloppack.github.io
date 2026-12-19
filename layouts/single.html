@@ -13,7 +13,7 @@
 {{ else }}<p class="pending">{{ $t.pending }} · {{ if eq .reason "HTTPS certificate error" }}{{ $t.tls }}{{ else }}{{ $t.waiting }}{{ end }}</p>{{ end }}
 </section>
 {{ with .screenshots }}<section><h2>{{ $t.screens }}</h2><div class="shots">
-{{ range . }}<figure><button class="frame" aria-label="{{ index .captions $lang }}"><img src="{{ .url }}" referrerpolicy="no-referrer" alt="{{ index .captions $lang }}"></button>
+{{ range . }}<figure><button class="frame" aria-label="{{ index .captions $lang }}"><img decoding="async" src="{{ .thumbnail }}" referrerpolicy="no-referrer" alt="{{ index .captions $lang }}"></button>
 <dialog><button aria-label="{{ $t.close }}">×</button><img src="{{ .url }}" loading="lazy" referrerpolicy="no-referrer" alt="{{ index .captions $lang }}"></dialog>
 <figcaption dir="auto">{{ index .captions $lang }}</figcaption></figure>{{ end }}
 </div></section>{{ end }}

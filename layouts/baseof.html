@@ -14,7 +14,6 @@
 <link rel="icon" href="/pack.svg"><link rel="stylesheet" href="/slopstrap.css"><link rel="stylesheet" href="/site.css">
 </head>
 <body data-copied="{{ $t.copied }}" class="slop-body slop-grid-bg">
-<div class="slop-orb-layer" aria-hidden="true"><div class="slop-orb slop-orb-purple"></div><div class="slop-orb slop-orb-cyan"></div></div>
 <div class="slop-content-layer">
 <header class="slop-navbar"><nav class="wrap"><a class="brand" href="{{ .Site.Home.RelPermalink }}"><img src="/pack.svg" width="42" alt="">sloppack</a><a class="guide" href="/AGENTS.md">{{ $t.guide }}</a><a href="/api/v1/apps.json">API</a>
 <select aria-label="{{ $t.language }}" id="language">{{ range .AllTranslations }}<option value="{{ .RelPermalink }}" lang="{{ .Language.Lang }}" {{ if eq .Language.Lang $.Language.Lang }}selected{{ end }}>{{ .Language.Label }}</option>{{ end }}</select>
