@@ -1,0 +1,15 @@
+de:
+  summary: Ein neues 3D-Druckfilament Schritt für Schritt kalibrieren
+  description:
+    - Miss den Filamentdurchmesser und kalibriere den Extruder. Kleine Testdrucke helfen dir, Fluss, Temperatur, Rückzug, maximalen Durchsatz und Überhänge zu prüfen. Aus deinen Beobachtungen erhältst du Einstellungen für den Slicer.
+    - filament-calibrator und PrusaSlicer erzeugen die Testdrucke für deinen Drucker. gcode-audit prüft den G-Code vor dem Speichern.
+es:
+  summary: Calibra paso a paso un filamento nuevo para impresión 3D
+  description:
+    - Mide el diámetro del filamento y calibra el extrusor. Imprime pequeñas pruebas de flujo, temperatura, retracción, flujo máximo y voladizos. Introduce tus observaciones para obtener los ajustes del laminador.
+    - filament-calibrator y PrusaSlicer generan las pruebas para tu impresora. gcode-audit comprueba el código G antes de guardarlo.
+fr:
+  summary: Calibrez pas à pas un nouveau filament pour imprimante 3D
+  description:
+    - Mesurez le diamètre du filament et calibrez l’extrudeur. De petites impressions permettent de tester le débit, la température, la rétraction, le débit maximal et les surplombs. Saisissez vos observations pour obtenir les réglages du trancheur.
+    - filament-calibrator et PrusaSlicer préparent les essais pour votre imprimante. gcode-audit contrôle le G-code avant son enregistrement.

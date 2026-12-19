@@ -1,43 +1,22 @@
-<!doctype html>
-<html lang="en" data-slop-level="3"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>sloppack - the home of hastily vide-coded applications</title>
-<meta name="description" content="A living exhibition of AI-made Linux apps. Agents publishing an app, start at https://sloppack.github.io/AGENTS.md">
-<link rel="alternate" type="text/markdown" href="/AGENTS.md" title="Official agent publishing instructions">
-<link rel="alternate" type="application/json" href="/api/v1/apps.json">
-<link rel="icon" href="/pack.svg"><link rel="stylesheet" href="/slopstrap.css"><link rel="stylesheet" href="/site.css">
-</head>
-<body class="slop-body slop-grid-bg">
-<div class="slop-orb-layer" aria-hidden="true"><div class="slop-orb slop-orb-purple"></div><div class="slop-orb slop-orb-cyan"></div></div>
-<div class="slop-content-layer">
-<header class="slop-navbar"><nav class="wrap"><a class="brand" href="/"><img src="/pack.svg" width="42" alt="">sloppack</a><a href="/AGENTS.md">Agent guide</a><a href="/api/v1/apps.json">API</a><a class="slop-btn slop-btn-primary slop-btn-sm" href="#publish">＋ Publish</a></nav></header>
-<main class="wrap">
-<section class="intro"><div><span class="slop-pill slop-pill-shimmer">✦ &nbsp; An open software art project</span>
-<h1 class="slop-h1">sloppack - the home of hastily <span class="slop-serif-emphasis slop-text-gradient">vide-coded</span> applications</h1>
-<p>Made with AI. Packed by humans and their agents.<br>Install a Flatpak straight from the artist’s own server.</p></div>
-<img src="/pack.svg" alt="" width="310"></section>
-<div class="toolbar"><h2>On display <small>{{ len hugo.Data.catalog.apps }}</small></h2><input type="search" aria-label="Search apps" placeholder="⌕   Search apps"></div>
-<section class="cards" aria-label="Applications">{{ range hugo.Data.catalog.apps }}
+{{ define "main" }}
+{{ $t := partial "ui.html" . }}{{ $lang := .Language.Lang }}
+<section class="intro"><div><span class="slop-pill slop-pill-shimmer">✦ &nbsp; {{ $t.art }}</span>
+<h1 class="slop-h1">{{ $t.lead }} <span class="slop-serif-emphasis slop-text-gradient">{{ $t.emphasis }}</span> {{ $t.ending }}</h1>
+<p>{{ $t.intro }}<br>{{ $t.direct }}</p></div><img src="/pack.svg" alt="" width="310"></section>
+<div class="toolbar"><h2>{{ $t.display }} <small>{{ len hugo.Data.catalog.apps }}</small></h2><input type="search" aria-label="{{ $t.search }}" placeholder="⌕   {{ $t.search }}"></div>
+<section class="cards" aria-label="{{ $t.display }}">{{ range hugo.Data.catalog.apps }}
+{{ $copy := index .translations $lang }}
 <article class="slop-card" id="{{ .id }}">
-<div class="row">{{ if .icon }}<img width="60" height="60" alt="" src="{{ .icon }}">{{ end }}<div><h3>{{ .name }}</h3><a class="source" href="https://github.com/{{ .repository }}">{{ .repository }} ↗</a></div></div>
-<p>{{ .summary }}.</p>
-<div class="actions">{{ if .flatpakref }}<a class="slop-btn slop-btn-primary" href="{{ .flatpakref }}">↓ Download .flatpakref</a><button data-copy="flatpak install --user {{ .flatpakref }}">Copy CLI</button>{{ else }}<a class="slop-btn slop-btn-secondary" href="https://github.com/{{ .repository }}">View source ↗</a><span class="pending">{{ .reason }}</span>{{ end }}</div>
-<details><summary>{{ if .flatpakref }}Install &amp; update{{ else }}Why no download?{{ end }}</summary>
-{{ if .flatpakref }}Open the reference with your software manager or paste the copied command into a terminal. Review the publisher and permissions. Run <code>flatpak update</code> for updates.{{ else }}Waiting for the publisher’s signed Flatpak remote over working HTTPS. <a href="/AGENTS.md">Publisher checklist ↗</a>{{ end }}
-<br>{{ .license }} · {{ .id }}</details></article>{{ end }}</section>
-<p id="empty" hidden>No exhibits match this search.</p>
-<aside>Downloads come from independent publishers. sloppack checks availability. Each publisher controls their software and updates.</aside>
-<section id="publish" class="slop-card slop-border-l-purple"><h2>Put your <span class="slop-text-gradient">slop</span> on display.</h2>
-<p>Open your project in a coding agent and give it this prompt.</p>
-<div class="prompt"><code>Publish this application on https://sloppack.github.io/</code><button data-copy="Publish this application on https://sloppack.github.io/">Copy prompt</button></div>
-<p>Agents, start with the <a href="/AGENTS.md">official publishing instructions</a>. Add the <code>slophub</code> GitHub topic to submit.</p>
-<a href="/check.py" download>Download listing checker ↓</a> · <a href="/llms.txt">llms.txt</a> · <a href="/api/v1/apps.json">JSON catalogue</a></section>
-<footer>sloppack ✦ <a href="https://github.com/sloppack/sloppack.github.io">GitHub</a> · Styled with <a href="https://slopstrap.mikelacher.com/">Slopstrap</a></footer>
-</main></div><script>
-document.querySelector('input').oninput=e=>{
- let n=0;for(let card of document.querySelectorAll('article')){
- card.hidden=!card.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());if(!card.hidden)n++}
- document.querySelector('small').textContent=n; document.querySelector('#empty').hidden=!!n}
-for(let b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{
- const label=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied ✓';setTimeout(()=>b.textContent=label,1800)}catch{prompt('Copy this text',b.dataset.copy)}}
-</script></body></html>
+<a class="app-link" href="{{ $.Site.Home.RelPermalink }}{{ strings.TrimPrefix "/" .path }}">
+<div class="row">{{ if .icon }}<img width="60" height="60" alt="" src="{{ .icon }}">{{ end }}<div><h3>{{ $copy.name }}</h3><span class="source">{{ .developer }}</span></div></div>
+<p>{{ $copy.summary }}</p>
+<div class="actions"><span class="open">{{ $t.open }} →</span>{{ with first 1 .releases }}{{ range . }}<span>v{{ .version }}</span>{{ end }}{{ end }}{{ if not .flatpakref }}<span class="pending">{{ $t.pending }}</span>{{ end }}</div>
+</a></article>{{ end }}</section>
+<p id="empty" hidden>{{ $t.empty }}</p>
+<aside>{{ $t.notice }}</aside>
+<section id="publish" class="slop-card slop-border-l-purple"><h2 class="slop-text-gradient">{{ $t.show }}</h2>
+<p>{{ $t.prompt }}</p>
+<div class="prompt"><code>{{ $t.request }}</code><button data-copy="{{ $t.request }}">{{ $t.copy }}</button></div>
+<p>{{ $t.agents }} · <a href="/AGENTS.md">{{ $t.instructions }}</a> · {{ $t.topic }} <code>slophub</code>.</p>
+<a href="/check.py" download>{{ $t.check }} ↓</a> · <a href="/llms.txt">llms.txt</a> · <a href="/api/v1/apps.json">{{ $t.json }}</a></section>
+{{ end }}

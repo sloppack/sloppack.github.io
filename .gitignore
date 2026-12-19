@@ -5,3 +5,4 @@ __pycache__/
 data/catalog.json
 static/api/v1/apps.json
 /todo.txt
+content/apps/

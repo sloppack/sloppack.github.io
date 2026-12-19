@@ -1,3 +1,16 @@
 baseURL = 'https://sloppack.github.io/'
 title = 'sloppack - the home of hastily vide-coded applications'
 disableKinds = ['taxonomy','term','RSS','sitemap','section']
+defaultContentLanguage = 'en'
+[languages.en]
+weight = 1
+label = "English"
+[languages.de]
+weight = 2
+label = "Deutsch"
+[languages.es]
+weight = 3
+label = "Español"
+[languages.fr]
+weight = 4
+label = "Français"

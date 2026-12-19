@@ -1,0 +1,31 @@
+{{ define "main" }}
+{{ $t := partial "ui.html" . }}{{ $lang := .Language.Lang }}
+<a class="back" href="{{ .Site.Home.RelPermalink }}">← {{ $t.back }}</a>
+{{ with index hugo.Data.catalog.apps (int .Params.position) }}
+{{ $copy := index .translations $lang }}
+<section class="detail">
+<div class="row">{{ if .icon }}<img width="96" height="96" src="{{ .icon }}" alt="">{{ end }}<div><h1 class="slop-h2">{{ $copy.name }}</h1><span>{{ .developer }}</span></div></div>
+<p>{{ $copy.summary }}</p>
+{{ if .flatpakref }}
+<div class="actions"><a class="slop-btn slop-btn-primary" href="{{ .flatpakref }}">↓ {{ $t.download }}</a><button data-copy="flatpak install --user {{ .flatpakref }}">{{ $t.cli }}</button></div>
+<p class="hint">{{ $t.install }} <code>flatpak update</code>.</p>
+{{ else }}<p class="pending">{{ $t.pending }} · {{ if eq .reason "HTTPS certificate error" }}{{ $t.tls }}{{ else }}{{ $t.waiting }}{{ end }}</p>{{ end }}
+</section>
+{{ with .screenshots }}<section><h2>{{ $t.screens }}</h2><div class="shots">
+{{ range . }}<figure><button class="frame" aria-label="{{ index .captions $lang }}" onclick="this.nextElementSibling.showModal()"><img src="{{ .url }}" referrerpolicy="no-referrer" alt="{{ index .captions $lang }}"></button>
+<dialog onclick="this.close()"><form method="dialog"><button aria-label="{{ $t.close }}">×</button></form><img src="{{ .url }}" loading="lazy" referrerpolicy="no-referrer" alt="{{ index .captions $lang }}"></dialog>
+<figcaption>{{ index .captions $lang }}</figcaption></figure>{{ end }}
+</div></section>{{ end }}
+<div class="columns"><div>
+<h2>{{ $t.about }}</h2>
+{{ if $copy.fallback }}<small>{{ $t.fallback }}</small>{{ end }}
+{{ range $copy.description }}<p>{{ . }}</p>{{ else }}<p>{{ $copy.summary }}</p>{{ end }}
+{{ with .releases }}<section class="history"><h2>{{ $t.versions }}</h2>
+{{ range first 1 . }}<h3>{{ .version }} <time>{{ .date }}</time></h3>{{ range index .notes $lang }}<p>{{ . }}</p>{{ end }}{{ end }}
+{{ if gt (len .) 1 }}<details><summary>{{ $t.older }} ({{ sub (len .) 1 }})</summary>{{ range after 1 . }}<h3>{{ .version }} <time>{{ .date }}</time></h3>{{ range index .notes $lang }}<p>{{ . }}</p>{{ end }}{{ end }}</details>{{ end }}</section>{{ end }}
+</div><section class="info"><h2>{{ $t.details }}</h2>
+{{ with .categories }}<p>{{ range $i,$kind := . }}{{ if $i }} · {{ end }}{{ index $t $kind | default $kind }}{{ end }}</p>{{ end }}<p>Flatpak · {{ .id }}</p><p>{{ $t.license }} · {{ .license }}</p>
+{{ range $kind,$url := .links }}<a href="{{ $url }}">{{ index $t $kind }} ↗</a>{{ end }}
+<a href="https://github.com/{{ .repository }}">{{ $t.source }} ↗</a></section></div>
+<aside>{{ $t.notice }}</aside>
+{{ end }}{{ end }}

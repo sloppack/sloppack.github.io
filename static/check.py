@@ -33,7 +33,7 @@ def fetch(url, github=False, hops=4):
 def api(path):
     return json.loads(fetch('https://api.github.com/'+path, True)[0])
 
-def inspect(repo, blocked):
+def inspect(repo, blocked, enrich=None):
     if not re.fullmatch(NAME,repo) or repo.endswith(('/.', '/..')):
         raise ValueError('Use owner/repository')
     repo = repo.lower()
@@ -59,6 +59,8 @@ def inspect(repo, blocked):
     item = dict(repository=repo,id=app,name=name[:100],summary=summary[:250],
                 icon=raw+quote(icon) if any(f['path']==icon for f in tree['tree']) else '',
                 license=doc.findtext('project_license',''),status='pending',flatpakref=None)
+    if enrich:
+        enrich(item,doc)
     owner, slug = repo.split('/')
     base = (meta.get('homepage') or f'https://{owner}.github.io/{slug}').rstrip('/')+'/'
     errors = []

@@ -1,3 +1,4 @@
+from metadata import enrich, LANGS
 import json, yaml, re
 from pathlib import Path
 from static.check import NAME, api, inspect
@@ -12,8 +13,13 @@ for page in range(1,11):
     for project in result['items']:
         repo=project['full_name']
         try:
-            app=inspect(repo,blocks)
+            app=inspect(repo,blocks,enrich)
             if app['status'] in ('available','pending'):
+                if app['repository']=='niccokunzmann/filament-calibration-wizard':
+                    for lang,local in yaml.safe_load(Path('data/filament.yaml').read_text()).items():
+                        entry=app['translations'][lang]
+                        if entry['fallback']:
+                            entry.update(local,fallback=False)
                 apps.append(app)
             else:
                 print(repo,app['reason'])
@@ -27,3 +33,13 @@ payload=json.dumps({'version':1,'apps':sorted(apps,key=lambda a:a['name']),'bloc
 for path in ('data/catalog.json','static/api/v1/apps.json'):
     Path(path).parent.mkdir(parents=True,exist_ok=True)
     Path(path).write_text(payload+'\n')
+# All generated pages use publisher-independent paths, even for duplicate app IDs.
+target=Path("content/apps")
+target.mkdir(parents=True,exist_ok=True)
+for old in target.glob("entry-*.md"):
+    old.unlink()
+for number, app in enumerate(sorted(apps,key=lambda a:a['name'])):
+    for lang in LANGS:
+        front=dict(title=app['translations'][lang]['name'],position=number,slug=app['repository'].split('/')[1],
+                   url=('' if lang=='en' else '/'+lang)+app['path'])
+        (target/f'entry-{number}.{lang}.md').write_text(json.dumps(front)+'\n')

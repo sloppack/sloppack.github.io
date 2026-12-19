@@ -102,3 +102,13 @@ The index checks APP_ID.flatpakref and flatpak/APP_ID.flatpakref relative to the
 GET https://sloppack.github.io/api/v1/apps.json returns version 1, apps and blocked-repositories. Match repository in lowercase. Each app has id, name, summary, icon, license, status and flatpakref. An available entry has a reference and remote. A pending entry has a null reference and reason. Availability checks are structural. They do not establish publisher identity, safety or cryptographic validity. Flatpak verifies against the key supplied by the publisher.
 
 The checker reports live eligibility and separately whether the last published catalogue includes the repository. Exit 0 means listed and live checks passed, 1 means missing, blocked or pending, 2 means diagnostic failure. A blocked name has a public reason. Contact the maintainers through the project's GitHub issues for moderation questions. To withdraw, remove the topic. There is no central sloppack CLI or shared Flatpak remote.
+
+## Build a rich multilingual app page
+
+Sloppack generates /apps/owner/repository/ from AppStream on the default branch. Prefix the path with /de, /es or /fr to open the same app in German, Spanish or French. English is the default. Inspect the published API fields path, developer, translations, categories, screenshots, releases and links. See [Child Time Keeper](https://sloppack.github.io/apps/niccokunzmann/restricted-screen-time/) and its [AppStream source](https://github.com/niccokunzmann/restricted-screen-time/blob/v0.1.33/packaging/linux/io.github.childtimekeeper.ChildTimeKeeper.metainfo.xml).
+
+- Include a developer name, license, desktop launchable, relevant categories, homepage, help and bugtracker URLs. Use truthful OARS ratings.
+- Add translated summary, description paragraphs, list items, screenshot captions and release paragraphs using xml:lang attributes on each translated element. Keep the original English text too. Do not claim the app itself supports languages just because the catalogue does.
+- Put genuine screenshots in screenshots/screenshot with image type="source" and an absolute, stable HTTPS URL. Capture a demo profile without personal information or secrets. Put the best overview first.
+- Put newest releases first in releases/release with version, ISO date and a short description of user-visible changes. Publish the matching tag and verify the signed remote before announcing the version.
+- Run appstreamcli validate on the XML and inspect the published detail pages. AppStream describes the release history independently of the downloadable remote.

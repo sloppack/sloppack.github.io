@@ -1,0 +1,4 @@
+{{ $i := sub .Language.Weight 1 }}
+{{ $out := dict }}
+{{ range $k,$row := hugo.Data.interface }}{{ $out = merge $out (dict $k (index $row $i)) }}{{ end }}
+{{ return $out }}
