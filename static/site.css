@@ -65,3 +65,4 @@ select{padding:9px 8px;background:#13192e;color:white;border-radius:10px;border:
 .command code{grid-column:1/-1;overflow-wrap:anywhere;white-space:pre-wrap;color:#c3efff}
 .command button{padding:4px 10px}.history{scroll-margin-top:96px}
 @media(max-width:520px){.install-split{display:grid;grid-template-columns:auto 1fr}.install-split>.slop-btn,.commands summary{padding:0 10px;font-size:.82rem}.command-list{position:static;margin-top:6px;max-height:none}.commands{display:contents}.command-list{grid-column:1/-1}.toolbar select{max-width:100%}}
+.category-picker{display:flex;align-items:center;gap:10px;max-width:100%;color:#c9d3e7}.category-picker select{min-width:0;cursor:pointer}

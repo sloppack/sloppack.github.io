@@ -1,7 +1,7 @@
 from catalogue_api import publish_api, write_json
 from media import prepare_media
 from metadata import enrich, LANGS
-import yaml, re
+import json, yaml, re
 from pathlib import Path
 from static.check import NAME, PRIMARY, api, inspect
 blocks = yaml.safe_load(Path('blocked.yml').read_text())['blocked-repositories']

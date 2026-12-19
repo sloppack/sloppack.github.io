@@ -3,7 +3,7 @@
 <section class="intro"><div><span class="slop-pill">✦ &nbsp; {{ $t.art }}</span>
 <h1 class="slop-h1">{{ $t.lead }} <span class="slop-serif-emphasis slop-text-gradient">{{ $t.emphasis }}</span> {{ $t.ending }}</h1>
 <p>{{ $t.intro }}<br>{{ $t.direct }}</p></div><img src="/pack.svg" alt="" width="310"></section>
-<div class="toolbar"><h2>{{ $t.display }} <small>{{ len hugo.Data.catalog.apps }}</small></h2><select id="category" aria-label="{{ $t.category }}"><option value="all">{{ $t.back }}</option>{{ range hugo.Data.catalog.categories }}<option value="{{ . }}">{{ index $t . | default . }}</option>{{ end }}</select><input type="search" aria-label="{{ $t.search }}" placeholder="⌕   {{ $t.search }}"></div>
+<div class="toolbar"><h2>{{ $t.display }} <small>{{ len hugo.Data.catalog.apps }}</small></h2><label class="category-picker">{{ $t.category }} <select id="category" aria-label="{{ $t.category }}"><option value="all">{{ $t.back }}</option>{{ range hugo.Data.catalog.categories }}<option value="{{ . }}">{{ index $t . | default . }}</option>{{ end }}</select></label><input type="search" aria-label="{{ $t.search }}" placeholder="⌕   {{ $t.search }}"></div>
 <section class="cards" aria-label="{{ $t.display }}">{{ range hugo.Data.catalog.apps }}
 {{ $copy := index .translations $lang }}
 <article class="slop-card" data-categories="{{ delimit .categories " " }}">
