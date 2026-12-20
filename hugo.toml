@@ -1,6 +1,8 @@
 baseURL = 'https://sloppack.github.io/'
 title = 'sloppack - the home of hastily vide-coded applications'
 disableKinds = ['taxonomy','term','RSS','section']
+sitemap.changefreq = 'weekly'
+sitemap.priority = 0.8
 defaultContentLanguage = 'en'
 [languages.en]
 weight = 1
