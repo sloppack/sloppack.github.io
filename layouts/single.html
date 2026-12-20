@@ -7,7 +7,9 @@
 <div class="row">{{ if .icon }}<img width="72" height="72" src="{{ .icon }}" alt="">{{ end }}<div><h1 dir="auto" class="slop-h2">{{ $copy.name }}</h1><span dir="auto" class="dev">{{ .developer }}</span></div></div>
 <div class="get">
 {{ if and .demo (not .flatpakref) }}<a class="install-btn" rel="noopener noreferrer" href="{{ .demo }}">{{ $t.demo }} ↗</a>
-{{ else if .flatpakref }}<a class="install-btn" href="{{ .flatpakref }}">↓ {{ $t.installapp }}</a>
+{{ else if .flatpakref }}<div class="btn-group">
+{{ with .flatpakrepo }}<a class="install-btn repo" href="{{ . }}" rel="noreferrer" title="{{ $t.addrepo }}">＋ {{ $t.installrepo }}</a>{{ end }}
+<a class="install-btn" href="{{ .flatpakref }}">↓ {{ $t.installappbtn }}</a>
 <details class="install-menu"><summary aria-label="{{ $t.commands }}" title="{{ $t.commands }}">▾</summary><div class="menu">
 <ol class="install-steps">
 {{ if .flatpakrepo }}
@@ -26,6 +28,7 @@
 <div class="run">{{ partial "command.html" (dict "title" $t.runapp "copy" $t.copycmd "command" (printf "flatpak run %s" .id)) }}</div>
 <p class="hint">{{ $t.update }} <code>flatpak update</code>.</p>
 </div></details>
+</div>
 {{ with .demo }}<a class="browser-link" rel="noopener noreferrer" href="{{ . }}">{{ $t.demo }} ↗</a>{{ end }}
 {{ else }}{{ with .release_url }}<a class="install-btn" href="{{ . }}" rel="noreferrer">{{ $t.bundle }} ↗</a>{{ end }}
 <span class="pending">{{ if .release_url }}{{ $t.noupdates }}{{ else }}{{ $t.pending }}{{ end }}</span>{{ end }}

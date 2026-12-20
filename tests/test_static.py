@@ -71,6 +71,12 @@ def test_installation(records):
             # one small install button at the top, the terminal steps in its menu
             assert page.xpath('//section[@class="app-head"]//a[@class="install-btn"]/@href')==[app['flatpakref']]
             assert page.xpath('//details[@class="install-menu"]//ol[@class="install-steps"]')
+            # repository, app and menu are one button group
+            group=page.xpath('//section[@class="app-head"]//div[@class="btn-group"]')
+            assert len(group)==1
+            if app.get('flatpakrepo'):
+                assert group[0].xpath('./a[@class="install-btn repo"]/@href')==[app['flatpakrepo']]
+            assert group[0].xpath('./details[@class="install-menu"]/summary')
             assert page.xpath('//div[@class="run"]//button/@data-copy')==['flatpak run '+app['id']]
             if 'flatpakrepo' in app:
                 # two steps: 1. add the publisher's repository, 2. install the app from it

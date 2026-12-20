@@ -92,3 +92,15 @@ footer p{margin:4px 0}.for-agents{font-size:.8rem;color:#8f9ab3}
 .columns h2:first-child{font-size:1.35rem}.lead{font-size:1.1rem;color:#c9d3e7}
 @media(max-width:600px){.carousel .frame img{height:220px}.get{width:100%}.install-btn{flex:1;justify-content:center}}
 .get .browser-link{align-self:center;margin-left:14px;font-size:.9rem}
+
+/* Install buttons: one segmented group, every part the same height */
+.btn-group{display:flex;align-items:stretch;height:42px}
+.btn-group>.install-btn,.btn-group .install-menu summary{box-sizing:border-box;height:42px;border-radius:0;flex:none;white-space:nowrap}
+.btn-group>:first-child{border-radius:10px 0 0 10px}
+.btn-group .install-menu summary{border-radius:0 10px 10px 0;padding:0 13px}
+.btn-group>.install-btn+.install-btn{border-left:1px solid #ffffff40}
+.install-btn.repo{background:#5b3bd1}.install-btn.repo:hover{background:#6f4fe6}
+.install-menu{margin:0;font-size:inherit;line-height:inherit;color:inherit}
+.install-menu .menu{font-size:.87rem;line-height:1.65;color:#b7c1d7}
+.get{flex-wrap:wrap;row-gap:10px}.get .browser-link{white-space:nowrap}
+@media(max-width:520px){.btn-group>.install-btn{padding:9px 12px;font-size:.88rem}.get .browser-link{flex-basis:100%;margin-left:0}}

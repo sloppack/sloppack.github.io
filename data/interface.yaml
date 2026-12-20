@@ -55,6 +55,8 @@ unspecified: [No license declared, Keine Lizenz angegeben, Sin licencia declarad
 terms: [License text, Lizenztext, Texto de la licencia, Texte de la licence]
 addrepo: [Add publisher repository, Repository hinzufügen, Añadir repositorio del editor, Ajouter le dépôt de l’éditeur]
 installapp: [Install, Installieren, Instalar, Installer]
+installrepo: [Install repo, Repo installieren, Instalar repo, Installer le dépôt]
+installappbtn: [Install app, App installieren, Instalar app, Installer l’app]
 runapp: [Run, Starten, Ejecutar, Lancer]
 copycmd: [Copy, Kopieren, Copiar, Copier]
 bundle: [Manual download on GitHub, Manueller Download auf GitHub, Descarga manual en GitHub, Téléchargement manuel sur GitHub]
