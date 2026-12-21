@@ -87,7 +87,8 @@ footer p{margin:4px 0}.for-agents{font-size:.8rem;color:#8f9ab3}
 .install-menu .file{font-size:.85rem}.install-menu .run{max-width:none;padding:0 14px}
 .get .pending{align-self:center}
 .carousel{margin:4px 0 30px}.carousel .shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin:0}
-.carousel figure{flex:none;scroll-snap-align:start;max-width:88vw}.carousel .frame img{height:340px;width:auto;max-height:none;max-width:88vw;object-fit:contain}
+@media (pointer:fine){.carousel .shots{cursor:grab}.carousel .frame{cursor:inherit}}.carousel .shots.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.carousel figure{flex:none;scroll-snap-align:start;max-width:88vw;width:min-content}/* the caption wraps to the picture: no frame showing beside it on phones */.carousel .frame img{height:340px;width:auto;max-height:none;max-width:88vw;object-fit:contain}
 .carousel figcaption{max-width:540px}
 .columns h2:first-child{font-size:1.35rem}.lead{font-size:1.1rem;color:#c9d3e7}
 @media(max-width:600px){.carousel .frame img{height:220px}.get{width:100%}.install-btn{flex:1;justify-content:center}}

@@ -37,6 +37,42 @@ for (const frame of document.querySelectorAll('.frame')) {
   frame.onclick = () => dialog.showModal();
   dialog.onclick = () => dialog.close();
 }
+// Screenshots: drag the strip sideways with the mouse (touch and wheels scroll it already).
+// A drag of more than a few pixels does not open the screenshot.
+for (const shots of document.querySelectorAll('.carousel .shots')) {
+  let start = null, dragged = false;
+  shots.addEventListener('pointerdown', event => {
+    dragged = false;
+    if (event.pointerType === 'mouse' && event.button === 0) start = {x: event.clientX, left: shots.scrollLeft, id: event.pointerId};
+  });
+  shots.addEventListener('pointermove', event => {
+    if (!start || event.pointerId !== start.id) return;
+    const dx = event.clientX - start.x;
+    if (!dragged && Math.abs(dx) < 6) return;
+    if (!dragged) {
+      dragged = true;
+      shots.setPointerCapture(start.id);
+      shots.classList.add('dragging');
+    }
+    shots.scrollLeft = start.left - dx;
+  });
+  const stop = () => {
+    if (!start) return;
+    start = null;
+    shots.classList.remove('dragging');
+  };
+  shots.addEventListener('pointerup', stop);
+  shots.addEventListener('pointercancel', stop);
+  shots.addEventListener('lostpointercapture', stop);
+  shots.addEventListener('click', event => {
+    if (dragged) {
+      event.preventDefault();
+      event.stopPropagation();
+      dragged = false;
+    }
+  }, true);
+  shots.addEventListener('dragstart', event => event.preventDefault());
+}
 for (const button of document.querySelectorAll('[data-copy]')) {
   const label = button.textContent;
   button.onclick = async () => {
