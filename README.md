@@ -17,7 +17,7 @@ hugo server
 
 Layout: `sloppack/` holds the catalogue code (sync, metadata, media, API, HTML audit), `tests/` the tests, `layouts/` the Hugo templates (every page is also rendered as `index.md` for agents), `data/interface.yaml` the four-language interface text and `static/` the served files, including the download badges `badge.svg`, `badge-de.svg`, `badge-es.svg` and `badge-fr.svg`.
 
-The scheduled Pages workflow runs the same checks as static/check.py. The canonical agent guide lives at static/AGENTS.md. The publisher action stages an existing signed archive on a publisher's site.
+The scheduled Pages workflow runs the same checks as static/check.py. Each build is tried in a scratch directory first: an app that breaks it gets an error page instead of stopping the catalogue. /build/ and /build.json list the result for every repository. The canonical agent guide lives at static/AGENTS.md. The publisher action stages an existing signed archive on a publisher's site.
 
 To hide a repository edit blocked.yml and push to main. Reasons are public. For example
 

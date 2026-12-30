@@ -12,3 +12,7 @@ static/apps/
 static/de/apps/
 static/fr/apps/
 static/es/apps/
+data/build.json
+static/build.json
+content/build.md
+content/rejected/

@@ -4,6 +4,7 @@
 
 - [Official publishing instructions](https://sloppack.github.io/AGENTS.md)
 - [Home page as Markdown](https://sloppack.github.io/index.md) — every page has a Markdown twin: append index.md to its URL, e.g. https://sloppack.github.io/apps/OWNER/REPO/index.md
+- [Build log](https://sloppack.github.io/build.json) — every discovered repository with its result and reason
 - [Downloadable diagnostics](https://sloppack.github.io/check.py)
 - [App index (follow each url for details)](https://sloppack.github.io/api/v1/apps.json)
 - [Publisher action](https://github.com/sloppack/sloppack.github.io/tree/main/publisher)

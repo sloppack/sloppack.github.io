@@ -25,7 +25,7 @@ Inspect the downloaded script before running it. A pending app also carries guid
 ## Minimum listing contract
 
 - Public, unarchived GitHub repository. Add the single topic `sloppack` as the final submission step. No form, PR, account, listing token or central upload.
-- Exactly one file ending in .metainfo.xml on the default branch. Include a stable reverse DNS ID, name and summary. Put APP_ID.svg beside it for an icon. Keep an existing ID, otherwise use a namespace you control. Use the actual project license.
+- Exactly one file ending in .metainfo.xml on the default branch. Include a stable ID, name and summary. The ID must be `io.github.OWNER.ANYTHING`, where OWNER is the GitHub user or organization of the repository (write hyphens as underscores and put an underscore before a leading digit). Other IDs are rejected, so nobody can list a rival to another publisher's app. Two repositories cannot list the same ID: the older one keeps it. Put APP_ID.svg beside it for an icon. Keep an existing ID if it fits. Changing the ID of a published app cuts off its installed users from updates, so ask the publisher first. Use the actual project license.
 - Example for a new app, replacing all example values. Expand with description, screenshots, developer and release information. Validate with appstreamcli validate.
 
 ```xml
@@ -111,6 +111,8 @@ Some software managers only look up the app ID when opening a .flatpakref. Offer
     gh repo edit OWNER/REPO --add-topic sloppack
 
 3. Run the checker again. The catalogue refresh is scheduled twice hourly and GitHub search can lag. Confirm the exact repository appears at https://sloppack.github.io/api/v1/apps.json . Never claim it is live before checking.
+
+   Each build reports every repository it found at https://sloppack.github.io/build/ and, for scripts, https://sloppack.github.io/build.json (result, reason and time checked). If the app was rejected, https://sloppack.github.io/apps/OWNER/REPO/ shows an error page and https://sloppack.github.io/apps/OWNER/REPO.json carries reason and guidance. Use lowercase OWNER/REPO in both addresses.
 
 4. Tell the human the app ID, source, public install URL, permissions, signing fingerprint, tests performed and listing status. When blocked, name the missing access or setting, give the exact UI path or command, explain why it is needed and resume after it is resolved. Do not ask them to paste secrets. For a certificate error, check DNS and Settings → Pages → Custom domain and HTTPS. For 404 check the generated artifact path, filename case, default branch and last deployment.
 

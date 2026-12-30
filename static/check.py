@@ -4,7 +4,7 @@ import unicodedata
 import tempfile
 import shutil
 from pathlib import Path
-import argparse, base64, configparser, ipaddress, json, os, re, socket, subprocess
+import argparse, base64, configparser, ipaddress, json, os, re, socket, subprocess, sys, time
 from urllib.parse import urlsplit, quote
 from xml.etree import ElementTree as ET
 
@@ -13,6 +13,9 @@ NAME = r'[A-Za-z0-9-]+/[A-Za-z0-9_.-]+'
 
 DEMOS = frozenset('sloppack/sloppack-example-'+lang for lang in
                   ('python','js','go','rust','typescript','react','vue','svelte'))
+
+# Fixed hosts whose DNS no publisher controls. curl still verifies their certificates.
+GITHUB_HOSTS = frozenset(('api.github.com','raw.githubusercontent.com'))
 
 def public_host(url):
     if len(url)>2048 or not re.fullmatch(r'https://[a-zA-Z0-9.-]+/[!-~]*',url) or '\\' in url:
@@ -81,13 +84,31 @@ def parse_metadata(xml):
     return root
 
 def fetch(url, github=False, hops=4, origin=None):
+    """Download once from publishers, but ride out short outages of GitHub itself."""
+    if public_host(url) not in GITHUB_HOSTS:
+        return fetch_once(url,github,hops,origin)
+    for delay in (2,5,15,0):
+        try:
+            return fetch_once(url,github,hops,origin)
+        except (ValueError,OSError,subprocess.SubprocessError) as error:
+            permanent = re.match('HTTP (?!429|5)',str(error)) or str(error)=='Unexpected redirect host'
+            if permanent or not delay:
+                raise
+            print(f'Retrying {public_host(url)}: {type(error).__name__}',file=sys.stderr)
+            time.sleep(delay)
+
+
+def fetch_once(url, github=False, hops=4, origin=None):
     host=public_host(url)
     if origin and host!=origin:
         raise ValueError('Unexpected redirect host')
     ip = socket.gethostbyname(host)
     address=ipaddress.ip_address(ip)
     if not address.is_global or address.is_multicast or address.is_reserved:
-        raise ValueError('Non-public address')
+        # Some GitHub runners resolve GitHub's own hosts to an internal address.
+        if host not in GITHUB_HOSTS:
+            raise ValueError(f'Non-public address {ip} for {host}')
+        print(f'Note: {host} resolves to {ip}',file=sys.stderr)
     args = ['curl','-q','-g','-4','-sS','--proto','=https','--noproxy','*','--resolve',f'{host}:443:{ip}',
             '--max-time','15','--max-filesize','4000000','-w','\n%{http_code} %{redirect_url}', url]
     headers=None
@@ -217,7 +238,7 @@ def guidance(code, repository):
                        'Confirm the intended public repository and its visibility.'),
         'topic': ('After packaging, add the sloppack topic in GitHub repository settings or with gh repo edit OWNER/REPO --add-topic sloppack.',
                   'Grant repository topic access if the agent cannot edit topics.'),
-        'metadata': ('Provide exactly one *.metainfo.xml on the default branch. Check component, reverse-DNS id, name and summary. Run appstreamcli validate --no-net on that file and fix errors.', ''),
+        'metadata': ('Provide exactly one *.metainfo.xml on the default branch. Check component, id, name and summary. The id must be io.github.OWNER.ANYTHING for the GitHub owner of the repository, with hyphens in OWNER written as underscores and an underscore before a leading digit. No other repository of the owner may list the same id. Run appstreamcli validate --no-net on that file and fix errors.', ''),
         'tls': ('Check the repository Website URL and Pages base URL. Verify the certificate covers that hostname. After HTTPS works, regenerate the reference and remote with HTTPS URLs and redeploy.',
                 'In GitHub Settings → Pages check the custom domain, DNS and certificate. Enable Enforce HTTPS when available. Never disable TLS checks.'),
         'signing': ('Confirm the publisher fingerprint, sign the application and all extensions, and regenerate the signed summary. Export the matching public key as base64 GPGKey in both files, then deploy them together.',
@@ -227,6 +248,8 @@ def guidance(code, repository):
         'blocked': ('Read the public moderation reason. Do not attempt resubmission under another name.',
                     'Contact the catalogue maintainers if the exclusion is incorrect.'),
         'refresh': ('Confirm the topic is visible in GitHub search. Wait for the next scheduled catalogue refresh and compare the published app JSON to the current repository.', ''),
+        'build': ('Simplify unusual values in the .metainfo.xml file. Compare them with '+ROOT+'/api/v1/app.schema.json and the fields named in the reason.',
+                  'If the metadata looks correct, report it at https://github.com/sloppack/sloppack.github.io/issues'),
         'diagnostic': ('Check connectivity and GitHub API rate limits. Retry before changing publisher files.', ''),
     }
     agent, owner = steps[code]
@@ -237,6 +260,12 @@ def guidance(code, repository):
 def with_guidance(result, code):
     result['guidance']=guidance(code,result['repository'])
     return result
+
+
+def id_prefix(repository):
+    """Each GitHub account owns one namespace. Flatpak IDs replace hyphens and escape leading digits."""
+    owner = repository.split('/')[0].lower().replace('-','_')
+    return 'io.github.'+('_' if owner[0].isdigit() else '')+owner+'.'
 
 
 def validate_appstream(xml, app, executable):
@@ -277,6 +306,8 @@ def inspect(repo, blocked, enrich=None, validator=None):
     name,summary = display_text(name,72),display_text(summary,180)
     if len(app)>255 or not re.fullmatch(r'[A-Za-z_][\w-]*(?:\.[A-Za-z_][\w-]*){2,}', app, re.ASCII) or not name or not summary:
         raise InvalidMetadata('Provide a reverse DNS id, name and summary in AppStream')
+    if not app.lower().startswith(id_prefix(repo)):
+        raise InvalidMetadata('The app ID must start with '+id_prefix(repo))
     if validator:
         validate_appstream(xml,app,validator)
     icon = paths[0].rsplit('/',1)[0]+'/' + app+'.svg' if '/' in paths[0] else app+'.svg'

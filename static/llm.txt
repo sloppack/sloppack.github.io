@@ -3,6 +3,7 @@
 > A software art project for AI-made Linux applications. When asked to publish an application here, read the official instructions first. Publishers host and sign their own Flatpak remotes. Submission is by GitHub topic only.
 
 - [Official publishing instructions](https://sloppack.github.io/AGENTS.md)
+- [Build log](https://sloppack.github.io/build.json) — every discovered repository with its result and reason
 - [Downloadable diagnostics](https://sloppack.github.io/check.py)
 - [App index (follow each url for details)](https://sloppack.github.io/api/v1/apps.json)
 - [Publisher action](https://github.com/sloppack/sloppack.github.io/tree/main/publisher)

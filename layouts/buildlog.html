@@ -1,0 +1,9 @@
+{{ define "main" }}
+<h1 class="slop-h2">Build log</h1>
+{{ with hugo.Data.build }}
+<p>Last build: <time datetime="{{ .checked }}">{{ .checked }}</time>{{ with .run }} · <a href="{{ . }}">full log ↗</a>{{ end }} · <a href="/build.json">JSON</a></p>
+<p>Every public repository with the GitHub topic <code>sloppack</code> is checked twice an hour. If yours is missing here, GitHub search has not found the topic yet.</p>
+<ul class="build-log">{{ range .repositories }}
+<li><strong>{{ .result }}</strong> <a href="/apps/{{ .repository }}/">{{ .repository }}</a>{{ with .reason }} – {{ . }}{{ end }}</li>{{ end }}
+</ul>{{ end }}
+{{ end }}

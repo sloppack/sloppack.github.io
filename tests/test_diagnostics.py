@@ -40,17 +40,38 @@ def test_remediation(code):
 
 @pytest.mark.parametrize('key,sig', [('', b'signature'), ('not-base64!', b'sig'), ('AA==', b'')])
 def test_incomplete_signing_suppresses_install(monkeypatch,key,sig):
-    tree={'sha':'abc','tree':[{'path':'org.example.App.metainfo.xml','type':'blob'}]}
+    tree={'sha':'abc','tree':[{'path':'io.github.owner.App.metainfo.xml','type':'blob'}]}
     meta={'topics':['sloppack'],'private':False,'archived':False,'default_branch':'main'}
     monkeypatch.setattr(check,'api',lambda path: tree if '/git/trees/' in path else meta)
     def fetch(url,**kwargs):
         if url.endswith('.xml'):
-            return b'<component><id>org.example.App</id><name>App</name><summary>Draw</summary></component>',url
+            return b'<component><id>io.github.owner.App</id><name>App</name><summary>Draw</summary></component>',url
         if url.endswith('.flatpakref'):
-            return ('[Flatpak Ref]\nName=org.example.App\nBranch=stable\n'
+            return ('[Flatpak Ref]\nName=io.github.owner.App\nBranch=stable\n'
                     'Url=https://owner.github.io/repo/\nGPGKey='+key).encode(),url
         return (sig if url.endswith('summary.sig') else b'summary'),url
     monkeypatch.setattr(check,'fetch',fetch)
     result=check.inspect('owner/app',{})
     assert result['flatpakref'] is None
     assert result['guidance']['code']=='signing'
+
+
+@pytest.mark.parametrize('repo,app,valid',[
+    ('Owner/app','io.github.owner.Anything',True), ('owner/app','io.github.Owner.app.More',True),
+    ('my-org/app','io.github.my_org.App',True), ('1up/app','io.github._1up.App',True),
+    ('owner/app','io.github.other.App',False), ('owner/app','io.github.owner2.App',False),
+    ('owner/app','org.example.App',False), ('my-org/app','io.github.my.org.App',False)])
+def test_app_id_belongs_to_owner(monkeypatch,repo,app,valid):
+    tree={'sha':'abc','tree':[{'path':'a.metainfo.xml','type':'blob'}]}
+    meta={'topics':['sloppack'],'private':False,'archived':False,'default_branch':'main'}
+    monkeypatch.setattr(check,'api',lambda path: tree if '/git/trees/' in path else meta)
+    def fetch(url,**kwargs):
+        if url.endswith('.xml'):
+            return f'<component><id>{app}</id><name>App</name><summary>Draw</summary></component>'.encode(),url
+        raise ValueError('HTTP 404 '+url)
+    monkeypatch.setattr(check,'fetch',fetch)
+    if valid:
+        assert check.inspect(repo,{})['id']==app
+    else:
+        with pytest.raises(check.InvalidMetadata,match='must start with io.github'):
+            check.inspect(repo,{})

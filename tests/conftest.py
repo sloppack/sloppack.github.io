@@ -69,9 +69,10 @@ def site(pytestconfig, tmp_path_factory, worker_id, sample_apps):
         if not (root/'ready').exists():
             for directory in ['layouts','assets','data','static']:
                 shutil.copytree(directory, root/directory, dirs_exist_ok=True,
-                                ignore=shutil.ignore_patterns('apps','media','__pycache__','catalog.json'))
+                                ignore=shutil.ignore_patterns('apps','media','__pycache__','catalog.json','build.json'))
             shutil.copy('hugo.toml', root)
-            generate_catalogue(sample_apps, {'artist/hidden':'test exclusion'},root)
+            generate_catalogue(sample_apps, {'artist/hidden':'test exclusion'},root,rejected=[
+                with_guidance(dict(repository='artist/broken',status='excluded',reason='Invalid AppStream XML'),'metadata')])
             subprocess.run(['hugo','--minify','--quiet'],cwd=root,check=True)
             (root/'ready').touch()
     return root/'public'

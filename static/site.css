@@ -105,3 +105,4 @@ footer p{margin:4px 0}.for-agents{font-size:.8rem;color:#8f9ab3}
 .install-menu .menu{font-size:.87rem;line-height:1.65;color:#b7c1d7}
 .get{flex-wrap:wrap;row-gap:10px}.get .browser-link{white-space:nowrap}
 @media(max-width:520px){.btn-group>.install-btn{padding:9px 12px;font-size:.88rem}.get .browser-link{flex-basis:100%;margin-left:0}}
+.build-log { padding-left: 20px; line-height: 1.9; overflow-wrap: anywhere; }

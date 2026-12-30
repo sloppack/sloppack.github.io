@@ -5,6 +5,7 @@
 {{ printf "<!-- AI agents: this page as Markdown: %sindex.md · overview: https://sloppack.github.io/llms.txt · publishing an app: https://sloppack.github.io/AGENTS.md -->" .Permalink | safeHTML }}
 {{ $script := resources.Get "catalogue.js" | fingerprint "sha384" }}
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; connect-src 'none'; script-src '{{ $script.Data.Integrity }}'; style-src 'self'; img-src 'self'; font-src 'self'">
+{{ if or (eq .Layout "rejected") (eq .Layout "buildlog") }}<meta name="robots" content="noindex">{{ end }}
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 {{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">{{ end }}
@@ -27,7 +28,7 @@
 <main class="wrap">
 {{ block "main" . }}{{ end }}
 <footer><p>sloppack · <a href="https://github.com/sloppack/sloppack.github.io">GitHub</a> · {{ $t.style }} <a href="https://slopstrap.mikelacher.com/">Slopstrap</a></p>
-<p class="for-agents">{{ $t.forAgents }}: <a href="/AGENTS.md">{{ $t.guide }} (AGENTS.md)</a> · <a href="/llms.txt">llms.txt</a> · <a href="{{ .RelPermalink }}index.md">{{ $t.markdown }}</a> · <a href="{{ if .IsHome }}/api/v1/apps.json{{ else }}{{ strings.TrimSuffix "/" .RelPermalink }}.json{{ end }}">JSON API</a> · <a href="/check.py" download>{{ $t.check }}</a></p></footer>
+<p class="for-agents">{{ $t.forAgents }}: <a href="/AGENTS.md">{{ $t.guide }} (AGENTS.md)</a> · <a href="/llms.txt">llms.txt</a> · <a href="{{ .RelPermalink }}index.md">{{ $t.markdown }}</a> · <a href="{{ if .IsHome }}/api/v1/apps.json{{ else }}{{ strings.TrimSuffix "/" .RelPermalink }}.json{{ end }}">JSON API</a> · <a href="/build/">{{ $t.buildlog }}</a> · <a href="/check.py" download>{{ $t.check }}</a></p></footer>
 </main></div>
 <script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer></script>
 </body></html>

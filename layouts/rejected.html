@@ -1,0 +1,13 @@
+{{ define "main" }}
+{{ $t := partial "ui.html" . }}
+<a class="back" href="/build/">← Build log</a>
+{{ with index hugo.Data.build.rejected (int .Params.rejected) }}
+<h1 class="slop-h2">{{ .repository }}</h1>
+<p class="pending">Not listed: {{ .reason }}</p>
+<p>Checked <time datetime="{{ hugo.Data.build.checked }}">{{ hugo.Data.build.checked }}</time>. This page is replaced by the app page once a build succeeds.</p>
+{{ with .guidance }}<h2>{{ $t.fix }}</h2>
+<p>{{ .agent_action }}</p>{{ with .owner_action }}<p>{{ . }}</p>{{ end }}
+<p><a href="{{ .instructions }}">{{ $t.instructions }}</a> · <a href="/check.py" download>{{ $t.check }}</a></p>
+{{ partial "command.html" (dict "title" $t.checkrepo "copy" $t.copycmd "command" .verify) }}{{ end }}
+<p><a href="https://github.com/{{ .repository }}">{{ $t.source }} ↗</a></p>
+{{ end }}{{ end }}

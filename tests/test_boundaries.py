@@ -1,3 +1,4 @@
+from subprocess import CompletedProcess
 import unittest
 from unittest.mock import patch
 
@@ -48,3 +49,25 @@ class Boundaries(unittest.TestCase):
         with self.assertRaises(ValueError):
             fetch('https://example.org/app')
         run.assert_not_called()
+
+    @patch('static.check.time.sleep')
+    @patch('static.check.subprocess.run')
+    @patch('static.check.socket.gethostbyname',return_value='10.0.0.1')
+    def test_github_on_internal_address(self,resolve,run,sleep):
+        run.return_value=CompletedProcess([],0,b'{}\n200 ',b'')
+        self.assertEqual(fetch('https://api.github.com/zen')[0],b'{}')
+        for host in ('api.github.com.example.org','example.github.io'):
+            with self.assertRaises(ValueError):
+                fetch(f'https://{host}/app')
+        self.assertEqual(run.call_count,1)
+
+    @patch('static.check.time.sleep')
+    @patch('static.check.subprocess.run')
+    @patch('static.check.socket.gethostbyname',return_value='140.82.112.5')
+    def test_github_retries(self,resolve,run,sleep):
+        bad,good,missing=[CompletedProcess([],0,b'{}\n'+code,b'') for code in (b'502 ',b'200 ',b'404 ')]
+        run.side_effect=[bad,good]
+        self.assertEqual(fetch('https://api.github.com/zen')[0],b'{}')
+        run.side_effect=[missing]
+        with self.assertRaisesRegex(ValueError,'^HTTP 404 '):
+            fetch('https://api.github.com/zen')
