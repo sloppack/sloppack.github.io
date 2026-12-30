@@ -1,0 +1,28 @@
+name: Check a Sloppack listing
+description: Fail if sloppack cannot list this repository's published app, and explain how to fix it
+inputs:
+  repository:
+    description: GitHub repository to check (owner/name)
+    default: ${{ github.repository }}
+  wait-minutes:
+    description: How long to wait for a new Pages deployment to become reachable
+    default: "5"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        REPOSITORY: ${{ inputs.repository }}
+        WAIT_MINUTES: ${{ inputs.wait-minutes }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        # The action is a checkout of the whole catalogue, so this is the code that builds the site.
+        cd "$GITHUB_ACTION_PATH/.."
+        VENV="$RUNNER_TEMP/sloppack-check"
+        if ! { { command -v appstreamcli >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq appstream; }; } &&
+               python3 -m venv "$VENV" && "$VENV/bin/pip" install -q -r requirements-test.txt; } >"$RUNNER_TEMP/sloppack-setup.log" 2>&1; then
+          sed 's/^/  /' "$RUNNER_TEMP/sloppack-setup.log"
+          echo "::warning title=Sloppack::The check could not be installed, so the app was not checked"
+          exit 0
+        fi
+        "$VENV/bin/python" -B -m sloppack.publisher_check

@@ -374,6 +374,18 @@ def inspect(repo, blocked, enrich=None, validator=None):
     return with_guidance(item, 'signing' if signing_issue else 'tls' if item['reason']=='HTTPS certificate error' else 'reference')
 
 
+def examine(repo, blocked, enrich=None, validator=None):
+    """Inspect a repository and turn what its publisher can fix into a result with guidance."""
+    try:
+        return inspect(repo,blocked,enrich,validator)
+    except InvalidMetadata as exc:
+        return with_guidance(dict(repository=repo.lower(),status='excluded',reason=str(exc)),'metadata')
+    except ValueError as exc:
+        if not str(exc).startswith('HTTP 404 https://api.github.com/repos/'):
+            raise
+        return with_guidance(dict(repository=repo.lower(),status='excluded',reason='Repository unavailable'),'repository')
+
+
 def diagnose(repository):
     if not re.fullmatch(NAME,repository) or repository.endswith(('/.', '/..')):
         raise ValueError('Use owner/repository')
@@ -381,14 +393,7 @@ def diagnose(repository):
     index=json.loads(fetch(ROOT+'/api/v1/apps.json')[0])
     blocks=json.loads(fetch(ROOT+'/api/v1/blocked.json')[0])
     validator=shutil.which('appstreamcli')
-    try:
-        result=inspect(repo,blocks['blocked-repositories'],validator=validator)
-    except InvalidMetadata as exc:
-        result=with_guidance(dict(repository=repo,status='excluded',reason=str(exc)),'metadata')
-    except ValueError as exc:
-        if not str(exc).startswith('HTTP 404 https://api.github.com/repos/'):
-            raise
-        result=with_guidance(dict(repository=repo,status='excluded',reason='Repository unavailable'),'repository')
+    result=examine(repo,blocks['blocked-repositories'],validator=validator)
     result['appstreamcli_installed']=bool(validator)
     if not validator:
         result['validation_note']='Install appstreamcli for the full offline XML validation used by the catalogue build.'

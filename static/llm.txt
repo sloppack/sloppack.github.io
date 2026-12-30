@@ -7,5 +7,6 @@
 - [Downloadable diagnostics](https://sloppack.github.io/check.py)
 - [App index (follow each url for details)](https://sloppack.github.io/api/v1/apps.json)
 - [Publisher action](https://github.com/sloppack/sloppack.github.io/tree/main/publisher)
+- [Check action](https://github.com/sloppack/sloppack.github.io/tree/main/check) — reports publishing errors in the app's own workflow
 - [Exclusion reasons](https://sloppack.github.io/api/v1/blocked.json)
 - [App JSON schema](https://sloppack.github.io/api/v1/app.schema.json) — pending records contain guidance. Run python3 check.py OWNER/REPO even if the app is missing.

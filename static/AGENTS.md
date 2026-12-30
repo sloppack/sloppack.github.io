@@ -114,7 +114,33 @@ Some software managers only look up the app ID when opening a .flatpakref. Offer
 
    Each build reports every repository it found at https://sloppack.github.io/build/ and, for scripts, https://sloppack.github.io/build.json (result, reason and time checked). If the app was rejected, https://sloppack.github.io/apps/OWNER/REPO/ shows an error page and https://sloppack.github.io/apps/OWNER/REPO.json carries reason and guidance. Use lowercase OWNER/REPO in both addresses.
 
+   Add the check below, so that later publishing errors show up in the app's own repository.
+
 4. Tell the human the app ID, source, public install URL, permissions, signing fingerprint, tests performed and listing status. When blocked, name the missing access or setting, give the exact UI path or command, explain why it is needed and resume after it is resolved. Do not ask them to paste secrets. For a certificate error, check DNS and Settings → Pages → Custom domain and HTTPS. For 404 check the generated artifact path, filename case, default branch and last deployment.
+
+## Check every release automatically
+
+Add this as .github/workflows/sloppack.yml and replace Release with the name of the workflow that deploys the website. It runs after each deployment and once a week.
+
+```yaml
+name: Sloppack
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: sloppack/sloppack.github.io/check@main
+```
+
+The action runs the same code that decides about the listing when the website is built. It fails with the reason and the fix in the run summary if the app cannot be listed or installed. An app that is ready but waits for the next refresh passes. If GitHub or sloppack is down, it warns and passes. Use @main so that the rules match the website. A pinned commit keeps the rules of that day. The job needs no secrets and no permissions, so keep it separate from the signing and deployment jobs.
 
 ## Add the download badge
 
