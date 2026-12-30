@@ -75,3 +75,23 @@ def test_app_id_belongs_to_owner(monkeypatch,repo,app,valid):
     else:
         with pytest.raises(check.InvalidMetadata,match='must start with io.github'):
             check.inspect(repo,{})
+
+
+@pytest.mark.parametrize('homepage,base',[
+    ('','https://owner.github.io/MyApp/'), (None,'https://owner.github.io/MyApp/'),
+    ('https://example.org/Site','https://example.org/Site/')])
+def test_default_pages_address_keeps_capitals(monkeypatch,homepage,base):
+    tree={'sha':'abc','tree':[{'path':'a.metainfo.xml','type':'blob'}]}
+    meta={'name':'MyApp','homepage':homepage,'topics':['sloppack'],'private':False,'archived':False,'default_branch':'main'}
+    monkeypatch.setattr(check,'api',lambda path: tree if '/git/trees/' in path else meta)
+    def fetch(url,**kwargs):
+        if url.endswith('.xml'):
+            return b'<component><id>io.github.owner.App</id><name>App</name><summary>Draw</summary></component>',url
+        if url==base+'io.github.owner.App.flatpakref':
+            return f'[Flatpak Ref]\nName=io.github.owner.App\nBranch=stable\nUrl={base}repo/\nGPGKey=AAAA'.encode(),url
+        if url in (base+'repo/summary',base+'repo/summary.sig'):
+            return b'data',url
+        raise ValueError('HTTP 404 '+url)
+    monkeypatch.setattr(check,'fetch',fetch)
+    result=check.inspect('Owner/MyApp',{})
+    assert (result['status'],result['repository'])==('available','owner/myapp')

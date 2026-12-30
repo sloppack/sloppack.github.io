@@ -321,7 +321,8 @@ def inspect(repo, blocked, enrich=None, validator=None):
     # The first-party demos open in the browser; once one publishes a signed remote it is installable too.
     demo = dict(categories=['sloppack-demo'],demo=f'https://sloppack.github.io/{slug}/') \
         if repo in DEMOS and 'sloppack-demo' in meta['topics'] else {}
-    base = (meta.get('homepage') or f'https://{owner}.github.io/{slug}').rstrip('/')+'/'
+    # GitHub Pages paths are case-sensitive, so keep the capitals of the repository name.
+    base = (meta.get('homepage') or f'https://{owner}.github.io/{meta.get("name") or slug}').rstrip('/')+'/'
     errors = []
     signing_issue = False
     for prefix in ('','flatpak/'):

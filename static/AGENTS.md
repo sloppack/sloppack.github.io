@@ -40,7 +40,7 @@ Inspect the downloaded script before running it. A pending app also carries guid
 </component>
 ```
 
-A valid listing can be pending. For downloads, set GitHub's repository Website field to the HTTPS base of the published site. It defaults to https://OWNER.github.io/REPO/ if empty. Preserve project paths. For an unrelated project homepage, host the reference there or discuss changing the Website field with its owner.
+A valid listing can be pending. For downloads, set GitHub's repository Website field to the HTTPS base of the published site. It defaults to https://OWNER.github.io/REPO/ if empty, with REPO capitalized as on GitHub. Preserve project paths. For an unrelated project homepage, host the reference there or discuss changing the Website field with its owner.
 
 ## Turn an existing project into a Linux application
 
